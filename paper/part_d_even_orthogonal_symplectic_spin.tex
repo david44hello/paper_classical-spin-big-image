@@ -1,0 +1,777 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{patterns}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue!65!black,
+  pdftitle={Even Orthogonal, Symplectic and Spin Galois Images Break the Single-Prime Barrier},
+  pdfauthor={Dave Goel}]{hyperref}
+
+\definecolor{identGreen}{RGB}{18,108,56}
+\definecolor{identFill}{RGB}{156,208,176}
+\definecolor{openGray}{RGB}{78,84,94}
+\definecolor{openFill}{RGB}{245,247,250}
+
+\DeclareMathOperator{\N}{N}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Sym}{Sym}
+\DeclareMathOperator{\Spin}{Spin}
+\renewcommand{\thepart}{\Roman{part}}
+\raggedbottom
+
+\title[Even Orthogonal, Symplectic and Spin Galois Images]{Even Orthogonal, Symplectic and Spin Galois Images Break the Single-Prime Barrier}
+
+\author{Dave Goel}
+\date{}
+\subjclass[2020]{Primary 11F80; Secondary 20G25, 15A66, 20G40}
+\keywords{compatible systems, Galois representations, big image, triality, spin groups}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-0.85em}
+{\small First version: December 17, 2026.\quad This version: December 17, 2026.}
+\vspace{0.55em}
+\end{center}
+
+\begin{abstract}
+For regular weakly compatible systems with uniform potential unipotence, one member with full standard symplectic action in dimension at least six, or full standard orthogonal action in dimension at least eight, determines the simultaneous image of $G_{F^{\mathrm{sol}}}$ in all coefficient realizations above a set of rational primes of natural density one: it is the image of a product of integral points of simply connected groups, acting through the original representations. In dimension eight the three projective actions linked by triality lift to a common simply connected $\operatorname{Spin}_8$ cover. For the spin representation of $\operatorname{Spin}_{2r+1}$, $r\ge3$, we obtain the product of the split integral spin groups in their spin actions, centers included. The Galois action on eigenvalue ratios detects the weight cube and separates the spin group from a tensor product of planes with the same torus weights, and the Lie bracket is recovered on a saturated spin lattice. Selected group-theoretic and combinatorial steps of the proofs are verified in Lean.\footnotemark
+\end{abstract}
+\footnotetext{Selected group-theoretic and combinatorial steps on which the proofs rest are verified in Lean 4, checked with lake comparator using nanoda 0.4.32: the central lift of Section 2.7; the weight cube and the Weyl-group generation of Section 3.2; and the dimension count of Section 4.1. Theorems 1.1 and 3.1 as stated, and the theory of compatible systems of Galois representations, automorphic attachment and integral reductive groups behind them, are not formalized. Lean source: \url{https://github.com/david44hello/paper_classical-spin-big-image/tree/v1/lean}}
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+Let $G_F$ be the absolute Galois group of a number field $F$. A compatible system attaches characteristic polynomials to Frobenius conjugacy classes, with all coefficients lying in a single number field. Our goal is to determine which part of the product of all local matrix groups is realized by a \textbf{single} element of $G_F$. Even once the individual connected algebraic monodromy groups are known, two obstructions stand in the way. Twisting or dualizing a block can preserve its adjoint representation, and an algebraic group over a local field admits many proper compact subgroups sharing the same Zariski closure.
+
+In this paper we treat the symplectic groups $\mathrm{Sp}_{2m}$ with $m\ge3$ and the even orthogonal groups $\mathrm{SO}_{2m}$ with $m\ge4$, the three eight-dimensional actions linked by triality, and the spin representations of $\operatorname{Spin}_{2r+1}$ with $r\ge3$, using the method of the companion paper \cite{GoA}. Throughout, an irreducible representation means an absolutely irreducible one, and a member is strongly irreducible if it remains irreducible on every open subgroup. A full standard member is one whose connected derived group acts as the indicated standard group over the algebraic closure.
+
+\begin{itemize}[leftmargin=1.8em,itemsep=3pt]
+\item A single standard $\mathrm{Sp}_{2m}$ member ($m\ge3$) or $\mathrm{SO}_{2m}$ member ($m\ge4$) already gives a simultaneous integral product in the original linear actions, including the three projective eight-dimensional actions linked by triality (Theorem~1.1 and Section~2). For a general orthogonal six we keep the hypotheses of \cite[\S2]{GoB}. In higher dimension, the theorem lets the symmetry type vary whenever the proof does not pin it down.
+\item For the spin representation of $\operatorname{Spin}_{2r+1}$ ($r\ge3$), we obtain the product of the split integral spin groups in their spin actions, centers included (Theorem~3.1 and Section~4). Even the full list of torus weights can match that of a tensor product of planes, yet the Galois action on eigenvalue ratios still separates the two groups.
+\end{itemize}
+
+All statements on coefficient primes apply to rational primes and to \textbf{every} coefficient place above each retained prime. A natural-density-one set may omit infinitely many rational primes. When we choose good places of the base field we order prime ideals by norm.
+
+\begin{table}[t!]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{2.30cm}
+  >{\raggedright\arraybackslash}p{3.05cm}
+  >{\raggedright\arraybackslash}p{2.30cm}
+  >{\raggedright\arraybackslash}p{6.55cm}@{}}
+\toprule
+\textbf{Result} & \textbf{System / Group} & \textbf{Primes $\mathcal{L}$} & \textbf{Simultaneous Integral Image \& Scope} \\
+\midrule
+\textbf{Thm.~1.1 \& \S 2} (\S\S 1--2) &
+Even $\mathrm{Sp}_{2m}$ ($m \ge 3$), $\mathrm{SO}_{2m}$ ($m \ge 4$), $\mathrm{Spin}_8$ triality &
+Natural density $1$ &
+Integral $\mathrm{Sp}_{2m}$ products and inverse images of finite $\Omega$ groups in integral $\mathrm{SO}_{2m}$; a common simply connected $\mathrm{Spin}_8$ cover when triality links the actions in dimension $8$. \\
+\textbf{Thm.~3.1 \& \S 4} (\S\S 3--4) &
+Spin reps.\ of $\mathrm{Spin}_{2r+1}$ ($r \ge 3$, $n = 2^r$) &
+Natural density $1$ &
+Eigenvalue-ratio detection of the weight cube and Lie-bracket recovery on saturated spin lattice yield simultaneous $\mathrm{Spin}_{2r+1}$ integral product. \\
+\bottomrule
+\end{tabular}
+\vspace{5pt}
+\caption{Summary of main theorems.}
+\label{tab:overview}
+\end{table}
+
+\subsection*{Conventions}
+
+Following \cite[\S1.1]{GoA}, we work with a semisimple regular weakly compatible system of fixed dimension over a number field $F$. We assume that inertia becomes unipotent over some fixed finite extension at the fixed bad finite places away from the coefficient characteristic. Throughout, $r_\lambda$ denotes the original representations, and a bar denotes semisimplified lattice reduction. At a good place $v$ we use geometric Frobenius, omit the coefficient characteristic, and write
+\[
+P_v(X)=\det(XI-r_\lambda(\operatorname{Frob}_v))
+\]
+for the monic characteristic polynomial. The elementary symmetric functions of its roots are $a_i(v)$, and $T_v=a_1(v)$ is the trace. Algebraic groups and irreducibility statements are meant geometrically unless a base field or an integral model is specified. A full starting action means the specified action of the derived group of the identity component of the Zariski closure at one coefficient choice.
+
+For a number field $D$, we write $G_D$ for its absolute Galois group, $\Delta_D$ for its closed commutator subgroup, and
+\[
+M_\ell(D)=D^{\mathrm{sol}}D^{(\ell')}.
+\]
+Here $D^{\mathrm{sol}}$ is the compositum of all finite solvable Galois extensions of $D$, and $D^{(\ell')}$ is the compositum of all finite Galois extensions of degree prime to $\ell$. At a local coefficient place $u$, let $\mathcal O_u$ and $\kappa_u$ be its ring of integers and residue field. As in \cite[(4.1)]{GoA}, $P(H,\mathcal O_u)$ is the inverse image in $H(\mathcal O_u)$ of the subgroup $H(\kappa_u)^+$ generated by elements of order $\ell$. Simultaneous products use one realization per indicated local orbit, after changes of basis over a local algebraic closure. Rational coefficient primes are measured by natural density, and each density-one claim allows us to delete finitely many primes.
+
+We recall the parts of \cite[(1.4)]{GoA} that we need. Over the chosen base $D$, let $V$ be the semisimplified residual representation on the whole space, and let $\Gamma$ be its image and $\Gamma^+$ its subgroup generated by elements of order $\ell$. There are a fixed finite Galois extension $L/D$ and a connected reductive envelope $H$ with
+\[
+U=\bar r(G_L)\subset H,\qquad
+ D_0=[U,U]\subset S=H^{\mathrm{der}},\qquad
+ \operatorname{End}_{D_0}V=\operatorname{End}_S V .
+\]
+Here $S$ is generated algebraically by the curves $y^t=\exp(t\log y)$ attached to the elements $y\in\Gamma$ of order $\ell$. The full and derived torus data of $H$ both match those of the characteristic-zero system. Regularity is used only once, to enlarge the field of definition before we take restriction of scalars. After that, the rational system needs only Serre compatibility and the two inertia conditions of \cite[\S3.4]{Hu}. As in \cite[\S1.3]{GoA}, these follow from the bounded crystalline weight interval at large unramified primes and the fixed unipotence hypothesis. We never assume distinct labelled weights on the sum over coefficient embeddings.
+
+To compare several embeddings above the same prime, we work inside this single rational envelope and its projections \cite[Theorems 2.7, 2.11, 3.1 and 3.12(i)--(iii)]{Hu}. In fixed rational dimension, once $\ell$ is large, every nontrivial element of $\ell$-power order has order $\ell$. Let $z$ be an element of order $\ell$ in a projection, and pick any lift $y$ of $z$ of order $\ell b$ with $(\ell,b)=1$. Choose an exponent $e$ with $e\equiv1\pmod{\ell}$ and $e\equiv0\pmod{b}$. Then
+\[
+(y^e)^\ell=(y^{\ell b})^{e/b}=1
+\qquad\text{and}\qquad
+y^e\longmapsto z^e=z,
+\]
+so $y^e$ is a lift of $z$ of order $\ell$. Projection commutes with the truncated exponential curves, so the projected derived group is identified even across several actions.
+
+Whenever the derived weights are distinct, \cite[\S1.3]{GoA} shows that the $D_0$-summands are simple, pairwise inequivalent and $U$-stable, so they coincide with the summands for $S$ and $\Gamma^+$. Irreducibility here then forces irreducibility over $M_\ell(D)$ by \cite[Lemma~1.1]{GoA}, because the image of $G_{M_\ell(D)}$ is normal with solvable quotient inside the image of $G_{D^{(\ell')}}$. Here we never commute taking images with taking intersections.
+
+
+\subsection*{Relation to earlier results}
+
+Earlier maximality and adelic-openness theorems work one prime at a time or at Dirichlet density. Examples are Larsen's 1995 result on hyperspecial maximality and the adelic-openness theorems of Hui and Larsen surveyed in~\cite{Hu}. We prove simultaneous integral products over all retained primes at natural density one, and we keep track of the exact coefficient fields, the identifications between orbits and the correlated centers; triality and spin actions are both covered.
+
+\subsection*{Organization}
+
+Section~1 treats standard symplectic and orthogonal actions in even dimension. Section~2 first treats the case $K\ne K_0$, where triality enters (\S\S2.1--2.4), and then gives the integral descent and the simultaneous product in all cases of Theorem~1.1 (\S\S2.5--2.7), which Section~4 reuses. Section~3 detects the spin group from eigenvalue ratios, and Section~4 recovers the Lie bracket on the spin lattice. We use the method of \cite{GoA} and results of the companion papers \cite{GoB} and \cite{GoC}.
+
+\section{Standard actions in even dimension}
+
+\subsection{The fields and the product}
+
+Set $n=2m$ with $m\ge3$. Assume that one member of a system as in \cite[\S1.1]{GoA} has connected derived action equal to the standard representation of $\mathrm{Sp}_n$ or $\mathrm{SO}_n$. We first pass to a connected base on the whole rational system, since in dimension eight two different projective actions must be compared on a single torus.
+
+We enlarge the coefficient field to a fixed Galois field of definition as in \cite[Lemma 5.3.1]{BLGGT}, which contains all good polynomial coefficients and the relevant Hecke data. At each rational prime we take the direct sum by restriction of scalars over the coefficient places, as in \cite[(30)]{Hu}. This gives a rational semisimple compatible system. Splitting the coefficient algebra over an algebraic closure recovers the action for every coefficient embedding. By independence of components \cite[Theorem 2.4(i) and Remark 2.5]{Hu}, we pick a finite Galois extension $B/F$ over which the rational monodromies are connected. Then every joint projection at a rational prime is connected too. By good comparison, any further finite enlargement of coefficients only repeats existing representations up to isomorphism, and we keep $B$ fixed.
+
+Every good test below is taken over $B$. Let $d$ be the algebraic Hecke multiplier of the starting member on $G_B$, where the line of forms is unique and the image sits inside the connected similitudes. Good comparison transfers the duality relations to every member:
+\[
+r^\vee d\simeq r,\qquad \det r=d^m.
+\]
+For a common good polynomial $P_v$, write $T$ for its trace and $a_i$ for its elementary symmetric coefficients. Whenever $T\ne0$, set
+\[
+\begin{aligned}
+       P_v^*(X)&=T^{-n}P_v(TX)=X^m C_v(X+b_v/X),\\
+       b_v&=a_n/(T a_{n-1})=d_v/T^2,\\
+       K&=\mathbb Q(a_i(v)/T(v)^i:\ T(v)\ne0,\ 1\le i\le n),\\
+       K_0&=\mathbb Q(a_2(v)/d_v:\ T(v)\ne0)\subseteq K.
+ \end{aligned}                                                          \tag{1.1}
+\]
+The roots come in pairs $x,d_v/x$, so $\sum_x x^{-1}=T/d_v$ and
+\[
+a_{n-1}=a_n\sum_x x^{-1}=\frac{a_nT}{d_v},\qquad\text{hence}\qquad \frac{a_n}{Ta_{n-1}}=\frac{d_v}{T^2}.
+\]
+The pair products come from the starting torus and transfer across the system, so the monic polynomial $C_v$ of degree $m$ is recovered step by step over $K$ from the first line of (1.1). Regular tests have $T\ne0$ and $n$ distinct eigenvalues. They yield $m$ distinct pair sums, and no pair is fixed pointwise by inversion about its product, since the starting reciprocal factorization at every good place gives even multiplicity to any fixed root.
+
+\textbf{Theorem 1.1.} Assume a full symplectic starting action with $m\ge3$ or a full orthogonal starting action with $m\ge4$. On a set $\mathcal L$ of rational primes of natural density one, every member above $\ell\in\mathcal L$ is strongly irreducible, with connected derived action the full standard $\mathrm{Sp}_n$ or $\mathrm{SO}_n$. Its reduction is irreducible over $M_\ell(F)$, and the geometric group generated by the unipotent curves over $B$ is the full group of the corresponding type. The fields in (1.1) satisfy
+\[
+K=K_0\ \text{if }m\ne4,\qquad [K:K_0]\le3 .
+ \tag{1.2}
+\]
+If the extension is nontrivial, the retained groups are orthogonal of dimension eight.
+
+For each $u\mid\ell$ of $K_0$ choose one member above $u$. There are smooth unramified adjoint models $H_u$ over $\mathcal O_u$ of the adjoint groups on $B$, and simply connected covers $\widetilde H_u$. On the product
+\[
+J=\prod_{\ell\in\mathcal L}\prod_{u\mid\ell}
+                                      \widetilde H_u(\mathcal O_u)
+\]
+form the map $\Phi$ to the original representations over their local algebraic closures as follows. For every desired realization use its corresponding $u$, apply the coefficient embedding, and identify the adjoint group with the one for that realization by the isomorphism matching its projective representation on $G_B$. Lift this isomorphism to the simply connected groups and take the standard action in that realization. Thus the inputs from a given $u$ are reused. For a symplectic factor this is the standard action. For an orthogonal factor it is the action through the vector quotient of the spin group in that realization. The identification can act by triality, so the different actions of one spin group may have different central kernels.
+
+Let $r$ denote the simultaneous original representations, including at least each chosen member. Then
+\[
+r(\Delta_B)=r(G_{B^{\mathrm{sol}}})=r(G_{F^{\mathrm{sol}}})
+                               =\Phi(J).                                  \tag{1.3}
+\]
+The same equality holds upon projecting to any subcollection, with no claim made about the full abelian scalar data. When $K=K_0$, selecting one member per place $u$ yields the product of full integral symplectic groups or inverse images of the finite $\Omega$ groups \cite[\S4.2]{GoA} inside integral special orthogonal groups on unimodular spaces (allowing both orthogonal Witt types). When $K\ne K_0$, passing through the simply connected groups before evaluating the eight-dimensional actions is essential, and these local groups need not be split over $\mathcal O_u$.
+
+For a general orthogonal six-dimensional starting member we rely on \cite[Theorem~2.1]{GoB}, whose cubic hypothesis drops out in the settings of \cite[\S3]{GoB}. For a symplectic six, \cite[\S2.5]{GoB} determines the symmetry type at natural density one. Theorem~1.1 assumes neither automorphy, nor residual irreducibility at any initial prime, nor a common sign across the pairings.
+
+We first establish irreducibility criteria that work in both characteristics, and then construct completely split rational primes where those criteria hold at every coefficient embedding at once. The order of these steps matters. Suppose irreducibility were already known at a Dirichlet density-one set of rational primes, as in the polarized automorphic case of \cite[Theorem 1.2]{Dai} when $4\nmid n$ or $n=4p$ with $p$ prime (including dimension eight). Then \cite[\S1.5]{GoA} and \cite[Proposition 5.3.2]{BLGGT} over $B$ would directly supply the auxiliary primes. Here we build them starting from a single member, and finite Chebotarev over $\mathbb Q$ produces the natural-density-one set.
+
+\subsection{Blocks and pairings}
+
+By \cite[Theorem 2.7]{Hu}, the derived torus weights are
+\[
+\pm e_1,\ldots,\pm e_m                          \tag{1.4}
+\]
+for independent $e_i$. On the full torus they are shifted by the common scalar character $\lambda$ of the starting member. Written additively, the full weights are $\lambda\pm e_i$ rationally, with $\lambda$ trivial on the derived torus. Over $B$, each simple characteristic-zero summand remains irreducible on the derived group, because the center acts by scalars. It is multiplicity free by (1.4) and has trivial determinant on the derived group, so its weights fall into opposite pairs. Global duality together with matching weight lists forces each summand to be self-dual on the derived group. The $d$-twisted pairing restricts to a perfect pairing on every summand, each independently symmetric or alternating.
+
+In the notation of \cite[(1.4)]{GoA} over $B$, let $L/B$ be the fixed extension, write $P=\Gamma^+$, and set $D_0=[U,U]$. The torus of $S$ carries the same weights (1.4). By \cite[\S1.3]{GoA}, every simple $D_0$-summand is $U$-stable and coincides with a simple summand for both $S$ and $P$. Trivial determinant on $S$ groups its weights into opposite pairs, global duality descends to the semisimplification, and disjoint weight lists make each summand self-dual on $D_0$.
+
+As a result, the $\bar d$-twisted pairing restricts to a perfect pairing on each summand under $U$. Perfectness makes the multiplier factor through the residual matrix image, so it vanishes on $P$. Along every generating curve, the isometry equations have degree at most $2(n-1)$, so $S$ preserves each restricted form. Transposition and Schur's lemma then determine symmetry or alternation independently on each summand.
+
+In both characteristics, the connected center acts by a single scalar across the whole module. To check this on a maximal torus, note that by full formal bi-character comparison \cite[\S1.2]{GoA} any two weights that form an opposite pair on $S$ sum to $2\lambda$. Since both lie in the same simple summand, they agree on the connected center. Torsion-freeness of the character lattice then forces that common restriction to be independent of the pair.
+
+On each $2s$-dimensional summand, the derived image has rank $s$ inside its isometry group. Once the characteristic is sufficiently large in terms of the fixed rank, it equals the full standard $\mathrm{Sp}_{2s}$ or $\mathrm{SO}_{2s}$, with orthogonal dimension two excluded by irreducibility. To see this, note that the Lie algebra acts irreducibly and contains a maximal torus of the isometry group. In positive characteristic it contains the logarithms of the generators of $P$, so every invariant subspace is $P$-stable.
+
+Over an algebraic closure, this Lie algebra consists of the toral subalgebra together with a symmetric subset of the ambient root spaces. Form the graph joining indices linked by a root; irreducibility forces this graph to be connected. Adjusting signs along a spanning tree supplies all difference roots via Lie brackets. Difference roots alone would stabilize the span of the positive weight spaces, so at least one sum root or double root must appear. The brackets of \cite[\S2.3]{GoB} then generate the full root system (the rank-one symplectic case being immediate). Comparing dimensions gives fullness. In the orthogonal case the connected envelope lies inside the proper similitudes, so the multiplier pairs eigenvalues cleanly on every block.
+
+It follows that the joint derived image across the blocks of any single projection is the full product of the block derived groups. Its torus has rank equal to the sum of the block ranks and maps onto the product torus, while every projection of the Lie algebra is surjective. In positive characteristic, each projection is an ideal containing the projected logarithms, and the exponential curves generate each factor.
+
+For an orthogonal four-dimensional block, both simple ideals receive nonzero logarithms. Conjugation by each generating curve has degree at most $2(n-1)<\ell$, so a vanishing derivative at zero on one ideal would force constant action on it, contradicting fullness of the projection to each simple adjoint. Weight decomposition under the product torus then recovers all factor root spaces. This proves fullness without assuming separability of a general quotient in positive characteristic.
+
+\subsection{A common permutation and a test of orientation}
+
+Restricting to regular primes split completely in $L/B$ and omitting finitely many primes leaves both fields in (1.1) unchanged. Compare two embeddings at an auxiliary characteristic avoiding omitted values. For $K$ we use cross-multiplication as in \cite[(2.2)]{GoA}, and for $K_0$ we use the exterior-square trace divided by the multiplier, where the invariant form makes the multiplier factor algebraically through the group. Joint images over $B$ are connected and the common torus data admit generic elements, so the nonzero-trace and simple-root conditions cut out a dense open set that remains dense in every open subgroup. Chebotarev for primes split completely in $L$ gives equality first on $L$ and then on the full connected group. The denominators are restored before any large split coefficient prime is needed.
+
+Let $u\mid\ell$ be a place of $K$ at an unramified prime. Lift a generator of local unramified Frobenius on any finite unramified test fields over $K_u$ to an automorphism $\sigma$ of the algebraic closure fixing $K_u$ (in finite characteristic, take $\sigma$ to be the $\kappa_u$-Frobenius power). In characteristic zero, Chebotarev and continuity ensure that $\sigma$ fixes the normalized polynomial coefficients at every element of nonzero trace. In finite characteristic, any good prime realizing a conjugacy class of nonzero residual trace has unit original trace, so we can still reduce the normalized coefficients even when the realization field is strictly larger.
+
+Apply \cite[\S2.2]{GoA} on $G_B$ in characteristic zero, or \cite[Proposition~2.2]{GoA} on $U$ in finite characteristic (where $\ell>n(n-1)$ and the simple $P$-modules are distinct and stable). This produces a single isomorphism up to a character twist. The nonzero-trace coset interpolation of \cite[Proposition~2.2]{GoA} is essential here, because equality on $P$ alone does not track block labels at test elements.
+
+That single isomorphism permutes the simple summands while preserving their dimensions. Dividing by the total trace cancels the twisting character, so at every regular test split in $L$ the normalized block polynomial coefficients move simultaneously to those of the permuted block. The automorphism $\sigma$ therefore acts on the pair-sum blocks by one fixed permutation.
+
+\textbf{Two tests suffice.} If one $C_v$ splits completely, distinctness of its pair sums forces $\sigma$ to fix every block. If a second $C_v$ is irreducible, transitivity on its $m$ pair sums leaves only a single block. We need no enumeration of partitions of $m$ and no third factorization pattern. More generally, once a split test fixes every block, the number of pairs in each block must be a union of cycle lengths at every other test. Any two partitions of $m$ sharing no proper nonempty subset sum work just as well.
+
+For the triality argument we also need a signed variant. Assume $n=8$ and suppose any proper decomposition consists of two orthogonal four-dimensional blocks. Taking a first test whose eight normalized eigenvalues are all fixed by $\sigma$ fixes both blocks, so the common intertwiner stabilizes each block across the entire list of tests.
+
+On either block, let $g$ be the matrix divided by the total trace and set $A=g-b_v g^{-1}$ in orthonormal coordinates. Since $b_v$ is the normalized multiplier, $A$ is skew with nonzero Pfaffian at regular tests. Uniqueness of the invariant form on the derived action forces the fixed intertwiner to be a scalar multiple of an isometry, and since rescaling leaves conjugation unchanged, coefficient conjugation multiplies all these Pfaffians by one fixed sign. Write the block roots as two pairs $(x_i,y_i)$ of product $b_v$. The eigenvalues of $A$ are $x_i-b_v/x_i=x_i-y_i$ and $y_i-x_i$, so $\det(A)=(x_1-y_1)^2(x_2-y_2)^2$. Using $\operatorname{Pf}(A)^2=\det(A)$, we obtain
+\[
+\operatorname{Pf}(A)=\pm(x_1-y_1)(x_2-y_2).        \tag{1.5}
+\]
+At the first test all eight normalized eigenvalues are fixed, so $\operatorname{Pf}(A)$ is fixed and nonzero with $\sigma$-invariant sign. At every regular test, we therefore have the identity with positive common sign:
+\[
+\frac{\sigma(\operatorname{Pf}(A))}{\operatorname{Pf}(A)}
+=\frac{\sigma((x_1-y_1)(x_2-y_2))}{(x_1-y_1)(x_2-y_2)}.
+\]
+Now pick a second test whose signed permutation on the four pairs has square swapping both roots in every pair. No fixed pair can be flipped by squaring, so this signed permutation must consist of two underlying two-cycles, each carrying an odd internal sign. Any stable two-pair block would have to be one of those two-cycles, producing a negative sign in (1.5) and a contradiction. Neither a choice of form nor labelled blocks over the small coefficient field are needed.
+
+For any fixed finite list of tests, discarding the finitely many primes where integrality, nonzero traces, separability, or cycle tests fail makes the same permutations act over the residue fields. Whenever these tests force a single block, we scale the characteristic-zero form to be primitive on a stable lattice, and by irreducibility the reduced form has trivial radical. Interpolation and the root argument of \S1.2 show that the residual group has the same type. This gives irreducibility on $D_0$, then over $M_\ell(B)$ by \cite[\S1.4]{GoA}, and hence over $M_\ell(F)\subset M_\ell(B)$.
+
+\subsection{The exterior trace field before choosing split primes}
+
+We prove (1.2) without assuming an auxiliary rational prime where all members are irreducible. Take two embeddings of $K$ extending the same embedding of $K_0$ at one coefficient characteristic. By (1.1), \S1.3, and density, their exterior-square traces divided by multipliers agree on $G_B$. Because multipliers vanish on the derived group, the two exterior-square traces coincide on the joint derived torus, where each exterior square carries weight $0$ with multiplicity $m$ together with the root set
+\[
+R_m=\{\pm e_i\pm e_j:i<j\}.
+\]
+The two copies of $R_m$ therefore coincide inside the joint character lattice and span the same rational vector space as the two original weight lists. Endow this space with the Euclidean inner product making the $e_i$ of one list orthonormal. The outer products of the vectors in $R_m$ add up to a multiple of the identity,
+\[
+\sum_{v\in R_m}vv^{\mathsf T}=4(m-1)I,
+\]
+since each $e_k$ occurs in $4(m-1)$ of the vectors and the four sign choices on $\pm e_k\pm e_l$ cancel off the diagonal. So if a linear map $A$ permutes $R_m$, then $AA^{\mathsf T}=I$, and $A$ is an isometry.
+
+The root lattice generated by $R_m$ consists of all integral vectors with even coordinate sum, so its dual lattice consists of the integral vectors together with all vectors in $(\frac12+\mathbb Z)^m$. Whenever $m\ne4$, the only norm-one vectors in this dual are $\pm e_i$, because every vector in the half-integral coset has squared norm at least $m/4$ (giving $3/4$ or strictly more than $1$ when $m=3$). For $m=4$, the norm-one vectors split into three cosets modulo the root lattice:
+\[
+\begin{aligned}
+ A_0&=\{\pm e_i:1\le i\le4\},\\
+ A_+&=\{(\pm e_1\pm e_2\pm e_3\pm e_4)/2\}_{\mathrm{even}},\\
+ A_-&=\{(\pm e_1\pm e_2\pm e_3\pm e_4)/2\}_{\mathrm{odd}} ,
+ \end{aligned}                                                        \tag{1.6}
+\]
+where the subscripts record the parity of the number of minus signs. Because differences within each vector weight list lie in the root lattice, each list sits inside a single coset and exhausts its eight norm-one vectors, corresponding to the vector and two half-spin representations of type $D_4$ \cite[\S\S4--5]{KT}. The kernel of the permutation action on $\{A_0,A_+,A_-\}$ is the group $W$ of even signed permutations. Indeed, stabilizing $A_0$ forces a signed permutation, and an odd number of sign changes swaps $A_+$ and $A_-$.
+
+Whenever two weight lists coincide, their projective spectra match on the connected joint group, because both centers act by scalars on their respective spaces. We check this on a maximal torus and extend by density of semisimple elements, and cross-multiplication then forces the two embeddings to agree on $K$. Comparing all extensions of a single embedding of $K_0$ simultaneously proves (1.2).
+
+Assume now that $K\ne K_0$, so we also need this weight comparison mod $\ell$ at large primes. The two spaces appear as projections of the same rational residual envelope, and their exterior-square characters agree on the joint derived group. To verify this, take any word in the simultaneous curves \cite[(1.3)]{GoA} of the rational residual representation. Evaluating at prime-field parameters gives words in the finite order-$\ell$ elements, where both multipliers vanish and the divided exterior traces agree by characteristic-zero equality and reduction.
+
+The ordinary exterior traces therefore agree on the prime-field grid. Since their degree in each parameter is at most twice the fixed curve degree, polynomial interpolation extends the identity to the whole word and hence to the joint derived group. Taking $\ell>28$ lets equality on the torus detect integral weight multiplicities, so the two lists again span the same four-dimensional rational space and occupy two cosets from (1.6).
+
+These two cosets must remain distinct. Choose finitely many regular tests split in $L$ that separate the embeddings of $K$ by \S1.3, and omit the finitely many primes where any separation or regularity condition fails. If the two lists agreed, the normalized polynomials would coincide on the connected joint envelope, since its connected center acts by scalars on each projection. That would contradict the fact that the image of $G_L$ lies inside this envelope and our chosen tests separate the two projected polynomials there. Comparing ranks of separate projections alone could never deliver this conclusion.
+
+In either characteristic, write $S'$ for the joint derived group acting on the two spaces. Because the weights span rank four and jointly detect the torus, $S'$ has rank four, and each projection has rank four with finite kernel. Any torus normalizer in a projection lifts to a normalizer of the identity component of the preimage torus, which is the joint maximal torus. The Weyl group of a projection thus lifts into that of $S'$ and preserves both selected sets in (1.6), forcing it inside $W$.
+
+By \S1.2, any symplectic block would contribute a single sign change, which is excluded, while every orthogonal block has dimension at least four. Only two decompositions remain: the full orthogonal eight, or two orthogonal fours. A symplectic starting member therefore forces $K=K_0$, because otherwise its embedding of $K_0$ would admit a second extension at the same characteristic.
+
+\subsection{The first projective local form when \texorpdfstring{$K=K_0$}{K=K0}}
+
+Throughout \S\S1.5--1.9 assume $K=K_0$. At any irreducible choice over $B$ above a place $u$ of $K$, the projective image is open in the adjoint local model over $k=K_u$, and stays open on restriction to $L$. In the orthogonal case, the closed adjoint trace field equals $k$ by our field calculation, so \cite[Theorem 0.7 and Proposition 0.6(a)]{Pi} applies directly. In the symplectic case, the adjoint trace $(T^2-a_2)/d$ lies in $k$ and generates the full completion, because innerness in type $C_m$ descends the normalized projective polynomials to the adjoint trace field, just as in \cite[\S2.2]{GoB}.
+
+Even in type $D_4$, this local form preserves the vector label. Under any coefficient automorphism fixing $k$, comparing normalized coefficients via \cite[\S2.2]{GoA} shows that the original representation and its conjugate differ by a character twist. The projective intertwiner is unique. Indeed, a projective centralizer gives a character self-twist, which becomes trivial on a finite-index subgroup by determinants, and the centralizer is then scalar by Schur's lemma. Over a finite Galois extension, these intertwiners form a cocycle in the projective similitudes. They descend the matrix algebra together with its adjoint involution, which gives a central simple $k$-algebra with involution of the first kind. This realizes Pink's local adjoint group, because the two descent data match on the dense image.
+
+By the local classification in \cite[Theorem 4.5.12 and \S\S5.4--5.5]{Sc}, this algebra is either split or a matrix algebra over the quaternion division algebra $D$ with its canonical involution. In the symplectic quaternion case we get the unique (up to isometry) hermitian form on $D^m$. In the orthogonal case we get either a $2m$-dimensional quadratic space over $k$ or an $m$-dimensional skew-hermitian space over $D$, classified by dimension and discriminant.
+
+More concretely, the anisotropic part has dimension at most three. In even dimension, the anisotropic remainder has dimension $0$ for trivial discriminant and dimension $2$ for each nonsquare class (one class per nonsquare). In odd dimension, it has dimension $1$ for a nonsquare class and dimension $3$ for trivial discriminant. Here a skew line with pure coefficient $j$ has discriminant $j^2$, while a hyperbolic plane has trivial discriminant. Explicitly, pick two independent square classes $u,v$ and three skew lines of discriminants $u,v,uv$, each of which exists since every quadratic extension embeds in $D$. Their sum is a ternary form of discriminant $u\cdot v\cdot uv=(uv)^2$, which is trivial. It cannot split off a hyperbolic plane, since the remaining line would then have trivial discriminant, so it is the unique anisotropic ternary. Working directly with this classification on the chosen vector space avoids any need for an abstract triality isomorphism between local Lie algebras.
+
+In all of these models, take a skew Lie element whose geometric standard eigenvalues $\pm z_i$ have distinct nonzero squares. Scaling by a small scalar and exponentiating gives a regular test whose pair permutation matches the permutation of the $z_i^2$. Openness and simple-root stability, as in \cite[\S2.2]{GoB}, transfer the pattern to a genuine Frobenius test. Specifying separate tests over the same local field lets a single element of its absolute Galois group realize all of their actions simultaneously.
+
+\subsection{The first simultaneous local tests}
+
+A test with all pairs separately rational always exists. In the split symplectic space, simply choose independent diagonal coordinates. For a quadratic space, split it into orthogonal binary planes, each carrying a skew operator with nonzero square scalar. For a diagonal quaternion skew-hermitian form, act on each line by left multiplication by its pure coefficient $j$. This is skew, since $\bar j=-j$ gives $\bar j j+j j=0$. Finally, in the quaternion hermitian case, use the identity matrix for the form and act by a nonzero pure quaternion on each line, scaling independently so that all squares are distinct.
+
+For a symplectic start, also take the unramified degree-$m$ extension $A/k$. In the split model, act by multiplication by a generic $b\in A$ together with minus its dual. In the quaternion model, extend the quadratic trace pairing of $A$ to a hermitian form on $A\otimes_k D$, and compose multiplication by $b$ with left multiplication by a fixed pure quaternion $j\in D$. This operator is skew with squares $j^2 b_i^2$ indexed by the embeddings of $A$. For generic $b$ these squares are distinct, so local Frobenius produces an $m$-cycle. Together with the split test above, this suffices by \S1.3.
+
+For an orthogonal start with $m\ge4$, we avoid needing an $m$-cycle in the local vector model. Once the split test fixes every block, each block's pair count must be a union of cycle lengths for every other test. We therefore prescribe the two patterns
+\[
+\begin{array}{c|c|c}
+       m & \text{first pattern} & \text{second pattern}\\ \hline
+       m\ge5\text{ odd} & (1,m-1)&(2,m-2)\\
+       m\ge6\text{ even}& (1,m-1)&(3,m-3)\\
+       m=4              & (1,3)&(2,2).
+ \end{array}                                                              \tag{1.7}
+\]
+In every row the two columns share no proper nonempty subset sum: the sums $\{1,m-1\}$ meet neither $\{2,m-2\}$ for odd $m\ge5$, nor $\{3,m-3\}$ for even $m\ge6$, nor $\{2\}$ for $m=4$. We now realize these local patterns for every discriminant $\delta$, where by convention a $2m$-dimensional quadratic form has discriminant $(-1)^m$ times its determinant.
+
+For each pattern, let $A$ be a product of two local fields of the required degrees, initially unramified. We pick $c\in A^\times$ with norm class $\delta$ such that $c$ is nonsquare on every odd-degree factor and at least one factor norm is nonsquare:
+
+\begin{itemize}[leftmargin=1.8em,itemsep=3pt]
+\item For two odd degrees, choose two nonsquare classes of $k$ whose product is $\delta$ and assign them to the two factors. Since at least four square classes exist and odd extensions preserve both square classes and their norms, this is always possible.
+\item For one odd and one even degree, take on the even factor a unit whose norm class is either trivial or the nonsquare unit defining the unramified quadratic extension. Choose it so that the odd-factor norm class is nonsquare, and represent that class from $k$.
+\item For two quadratic factors, take both norms to be the same nonsquare unit class when $\delta=1$, or norms $\delta$ and $1$ when $\delta$ is a nontrivial unit class, using only norm surjectivity for unramified units. When $\delta$ has odd valuation, take two copies of the same ramified quadratic $k(\sqrt{-\delta})$ with $c=(\sqrt{-\delta},1)$ for a valuation-one representative of $\delta$.
+\end{itemize}
+
+In the quadratic-space case, equip each factor with the trace of $X^2-cY^2$; the trace determinant formula gives discriminant $\delta$. Scaling the summand of a factor with nonsquare norm by $a\in k^\times$ shifts the Hasse invariant by the Hilbert symbol of $a$ with that norm, just as in \cite[\S2.2]{GoC}. This matches either isometry class, and we act on the two summands by the matrices with rows $(0,cb)$ and $(b,0)$.
+
+In the quaternion case, work on the right $D$-space $A\otimes_k D$. It contains a trace-zero element $j$ over $A$ satisfying $j^2=c$. On an even factor, $D$ splits and the matrix with rows $(0,c)$ and $(1,0)$ works. On an odd factor, the nonsquare $c$ cuts out a quadratic extension splitting $D$, so it embeds as a maximal subfield by the splitting-field criterion \cite{St}. Applying the trace to the coefficient factor yields the pairing
+\[
+h(x,y)=\operatorname{Tr}_{A/k}(\bar x j y),
+\]
+which is skew-hermitian and nondegenerate by scalar extension. Its discriminant matches the norm of $c$ modulo squares. In a $k$-basis of $A$, the Gram matrix is the congruence of the diagonal conjugates of $j$ by the embedding matrix. On reduced norms, the embedding matrix contributes the fourth power of its determinant (the square of the trace discriminant in $k$), while each pure coefficient contributes minus its square, cancelling the sign $(-1)^m$ in the discriminant. The classification therefore matches $h$ to our prescribed form, and left multiplication by $bj$ is skew for $h$.
+
+In both models, the eigenvalue squares are $c_i b_i^2$ indexed by the embeddings of $A$, which are nonzero and distinct for generic $b\in A$. In the quaternion model, each geometric two-by-two block has trace zero with these opposite eigenvalues, so the pair algebra is again $A$. A single local Frobenius realizes the unramified patterns in (1.7) simultaneously. In the ramified $m=4$ case, disjointness lets us choose actions on the unramified cubic and ramified quadratic independently, with the quadratic automorphism swapping both pairs of positions.
+
+These two nontrivial partitions in (1.7) explain why the orthogonal case assumes $m\ge4$. In rank six, a pair of partitions of three that each fix a point cannot rule out a plane in this way.
+
+\subsection{Unramified permutations after integral descent}
+
+Take the two or three initial tests just constructed, each split in the fixed field $L$ of the residual comparison. The local Galois element realizing their combined action yields a global element in the compositum of their pair splitting fields over $K$, so Chebotarev furnishes infinitely many places $u$ of $K$ displaying those patterns. At every sufficiently large such $u$, one fixed permutation of blocks acts across every test. Sections 1.2--1.3 then guarantee that every realization above $u$ is strongly irreducible and residually absolutely irreducible on $D_0$, with no condition needed yet at other places above the same rational prime.
+
+At such a place $u$, the projective image is open over $k=K_u$. By \cite[\S2.2]{GoA}, all traces of $\Delta_B$ lie in $k$, while its residual image contains $D_0$, so \cite[\S4.1]{GoA} applies in dimension $n$. Lifting a rank-one idempotent through the unit trace pairing identifies the integral matrix span with a split matrix algebra over $\mathcal O_u$. This splits the algebra at $u$, even when the initial place was quaternionic.
+
+By uniqueness, the resulting unimodular standard form realizes the same projective descent. Both types now contain at least two hyperbolic planes. In the orthogonal case $m\ge3$ and the residual anisotropic dimension is at most two, so at least $m-1\ge2$ hyperbolic planes split off. Isometries lift integrally once we omit the ramification of $K$ and small primes.
+
+Over any of these unramified completions $k$, pick a Lie element on the standard module whose eigenvalues $\pm z_i$ are nonzero and have distinct squares. Scale by a small $t\in k^\times$ and exponentiate to obtain an adjoint element whose normalized polynomial is unaffected by scalar rescaling. Because the paired exponential sums begin $2+t^2 z_i^2+O(t^4)$ and the normalizing trace is a unit, the normalized pairs share the permutation of the squares. The eigenvalues likewise carry the same signed permutation as the Lie eigenvalues both before and after trace normalization.
+
+In a symplectic space, choose an unramified \'etale algebra $A/k$ whose residue degrees sum to $m$. Act on $A\oplus A^\vee$, endowed with the evaluation pairing, by multiplication by a generic $b\in A$ and minus its transpose. In an orthogonal space, take the quadratic form
+\[
+\operatorname{Tr}_{A/k}(X^2-cY^2)
+\]
+for a unit $c\in\mathcal O_A^\times$, with matrix rows $(0,cb)$ and $(b,0)$ as in \cite[\S2.2]{GoC}. Unramifiedness makes the lattice unimodular with determinant class $(-1)^m\operatorname{N}(c)$. Since finite-field quadratic forms of fixed dimension are classified by determinant and isometries lift over odd local rings, matching the determinant suffices.
+
+Norm surjectivity on residue units of unramified factors lets us prescribe component square classes with either total parity. A nonsquare unit produces a negative cycle on signed roots over that factor, because its square root lies in the unramified quadratic extension, whereas a square produces a positive cycle. Every unsigned partition therefore occurs in either orthogonal form, and every signed cycle type with an even number of negative cycles occurs in the split form.
+
+Genericity avoids only finitely many proper hyperplanes over the splitting field. Any finite list of proper torus monomial equalities can likewise be avoided by imposing nonzero linear conditions on the Lie eigenvalues. Their positive values span a full vector space after scalar extension, and small-parameter exponentiation preserves finitely many inequalities. Simple-root stability keeps the unramified Frobenius patterns unchanged across an open neighborhood. Because those neighborhoods already exist on $G_L$ and can be saturated by conjugacy, Chebotarev over $B$ yields good tests split in $L$.
+
+\subsection{Independent columns for one embedding}
+
+Fix any finite Galois extension $M/\mathbb Q$ containing the normal closure of $K$ and the required splitting fields of definition. We build arbitrarily many independent columns for one embedding of $K$ over $M$ using fresh places from our infinite set of distinct large rational residue characteristics. At two new places, use \S1.7 over these unramified completions to prescribe an unramified $m$-cycle and an $(m-1)$-cycle with one fixed point. This makes the Galois group of the new pair polynomial over $K$ doubly transitive without constraining any earlier fields.
+
+At a third fresh place, unramified in $M$ and all prior splitting fields, we prescribe a ramified quadratic factor alongside $m-2$ rational factors. On two hyperbolic planes, take a ramified quadratic extension $A$ together with its dual, and act by multiplication by a generic element paired with minus its transpose on the dual (using the alternating or symmetric evaluation form). On the remaining planes, put independent skew operators with rational squares as in \S1.6. This produces an inertia transposition, and independence near the identity across distinct residue characteristics combines all three local prescriptions into a single good place of $B$ split in $L$.
+
+Over the earlier compositum (including $M$), the relative Galois group is normal inside the group over $K$ and contains this transposition. Double transitivity forces its conjugates to include every transposition, so the relative group is all of $S_m$. A single ramified quadratic therefore suffices, avoiding any discriminant obstructions from ramified degree-$m$ extensions.
+
+After $N$ steps, the Galois group over $M$ in one row is $(S_m)^N$, and the same holds in every conjugate row. A uniform element of $S_m$ is an $m$-cycle with probability $1/m$ and is the identity with probability $1/m!$. Setting $h=[K:\mathbb Q]$, the probability that some embedding misses either an $m$-cycle or a split column is at most
+\[
+h\big((1-1/m)^N+(1-1/m!)^N\big).
+ \tag{1.8}
+\]
+Taking $N$ large makes (1.8) strictly less than $1$. Chebotarev then supplies infinitely many rational primes split completely in $M$ at which every choice above every embedding passes \S1.3 in both characteristics. This works for any prescribed finite Galois extension $M$, and it does not yet use independence across embeddings.
+
+\subsection{Independent columns in every embedding}
+
+Pick one of these auxiliary primes splitting completely in the fixed Galois field of definition and the Hecke coefficient field as well. The projective groups have types $C_m$ and $D_m$ (with $D_3=A_3$), which are simple of distinct dimensions, so any graph between two projections of the same type would identify their adjoint traces. Innerness preserves the projective standard representation in type $C_m$, the diagram action fixes the vector weight in type $D_m$ for $m\ge5$, and duality preserves the projective exterior square of the standard four in type $D_3$.
+
+In each of those cases, a graph would therefore identify the corresponding embeddings of $K$. In type $D_4$, an isomorphism may permute the three eight-dimensional representations, yet it still identifies their common adjoint trace $a_2/d$. The hypothesis $K=K_0$ rules out the graph in type $D_4$ as well, so \cite[\S3.1]{GoA} gives joint openness over $L$.
+
+Let $M/\mathbb Q$ be a finite Galois extension containing the normal closures of the fields used for integral realizations and Hecke coefficients, and index rows by the $h=[K:\mathbb Q]$ embeddings into $M$. We construct $N$ good tests split in $L$ whose polynomials $C_v$ and conjugates have joint splitting group $(S_m)^{hN}$ over $M$.
+
+For each column, choose three fresh auxiliary primes split completely in $M$ and in the compositum of all prior splitting fields across every row, which is Galois over $\mathbb Q$. Fix an embedding $M\hookrightarrow \mathbb Q_p$ at each prime to label the rows. At one chosen row, prescribe an $m$-cycle, an $(m-1)$-cycle with one fixed point, and a transposition fixing all remaining letters across the three primes on a single new test. At every other row, prescribe the identity at those same three primes, which is possible by \S1.7 and joint openness.
+
+Frobenius elements over the prior field then act only on the chosen row with those three cycle types, generating $S_m$ by double transitivity and the transposition as in \cite[\S2.3]{GoC}. Conjugating over $\mathbb Q$ handles every row in turn and completes the induction, invoking each auxiliary Frobenius only after checking that the new local splitting fields are unramified there.
+
+Condition a uniform global Galois element on its restriction to $M$, and multiply one lift by an independent uniform element in each kernel coordinate. Around any cycle of embeddings, one transition remains free to vary, so the return permutation in each column is uniform and independent across columns. Each place of $K$ needs both an $m$-cycle and the identity among these returns. By finite Chebotarev and the union bound, the upper natural density of rational primes missing either pattern at any place of $K$ is at most
+\[
+h\big((1-1/m)^N+(1-1/m!)^N\big)                       \tag{1.9}
+\]
+after omitting the finite exceptional set for each fixed $N$, as in \S1.3. Letting $N\to\infty$ in (1.9) proves the irreducibility and geometric group statements of Theorem~1.1 whenever $K=K_0$.
+
+We end with one more field calculation. Suppose $K=K_0$. Then $(T^2-a_2)/d$, the symmetric-square trace divided by the multiplier, also generates $K$ at regular tests. Indeed, on a derived torus the multiplier is $1$, and if $y_1,\ldots,y_{2m}$ denote the eigenvalues $x_1^{\pm1},\ldots,x_m^{\pm1}$, then
+\[
+a_2=\sum_{i<j}y_iy_j,\qquad T^2-a_2=\sum_i y_i^2+\sum_{i<j}y_iy_j .
+\]
+In both sums the monomial $x_1x_2$ has coefficient $1$, so neither $a_2/d$ nor $(T^2-a_2)/d$ is constant on either type. If two distinct embeddings gave the same list of values, independent variation at the split auxiliary prime would contradict this. So the symplectic adjoints are separated even before the global symmetry type is known.
+\section{Triality and the simultaneous linear image}
+
+\subsection{Recording all three actions at a good prime}
+
+Assume first that $K\ne K_0$, so that $m=4$. By \S1.4, either two or three of the weight sets in (1.6) occur above each embedding of $K_0$. We call these the selected eights for that embedding. Postponing complete splitting over $\mathbb Q$, we first locate places of $K_0$ that split in $K$ and above which every selected eight is full. Let $R=R_4$ denote the 24 roots and $W=W(D_4)$ the group of even signed permutations of order $2^3\cdot4!=192$. In the construction below, we associate one row to each embedding of $K_0$.
+
+Above the embedding of $K_0$ underlying the full starting member, every selected eight is full. The joint derived torus has rank four and projects onto the full $\mathrm{SO}_8$, so its Lie algebra contains a 28-dimensional simple ideal of rank four. That leaves no room for any other ideal. Hence the remaining rank-four projections cannot have a 12-dimensional Lie algebra coming from two orthogonal fours, and their adjoint images are matched by graphs as in \cite[\S3.1]{GoA}.
+
+Write $k_0$ for the corresponding completion of $K_0$ and $k$ for the completion of $K$ at the starting member, so $[k:k_0]\le3$. After a finite omission the adjoint trace field is $k_0$. By \cite[Theorem 0.7 and Proposition 0.6(a)]{Pi}, the adjoint image is open in a $k_0$-form of the adjoint group of type $D_4$, and it remains open upon restriction to $L$.
+
+In the starting row, all selected actions come simultaneously from a single full adjoint group, with distinct embeddings giving distinct projective actions by \S1.4. Lift a regular semisimple element over the algebraic closure to a torus of the simply connected group, and let $t$ be the evaluation homomorphism on the root lattice. Its 24 values $t(\alpha)$ ($\alpha\in R$) are the nonconstant weights of the exterior square divided by the multiplier, which are algebraic numbers at good Frobenius classes. On each of the three eight-element weight sets $A$, the normalized eigenvalues are
+\[
+x_\omega=\frac{t(\omega-\omega_0)}
+                            {\sum_{\nu\in A} t(\nu-\omega_0)}
+                    \qquad(\omega\in A,\ \omega_0\in A).                 \tag{2.1}
+\]
+
+Every difference $\omega-\omega_0$ lies in the root lattice, so (2.1) needs no choice of square root of a multiplier. The multiplicative values on $R$ determine all three normalized lists. Conversely, ratios of distinct nonopposite weights inside any single eight recover the root values. For a selected eight, the opposite pairs in (2.1) share the common product $b_v$ of (1.1).
+
+We restrict to tests satisfying two additional open conditions at each auxiliary place:
+
+\begin{itemize}[leftmargin=1.8em,itemsep=3pt]
+\item the 24 root values are pairwise distinct and different from $1$, and a product of two of them equals another root value (or $1$) only when the corresponding roots sum to that root (or to zero);
+\item all three denominator sums are nonzero, each normalized list has eight distinct entries, and the three lists are pairwise distinct.
+\end{itemize}
+
+These conditions exclude only finitely many proper subvarieties of a split geometric torus. For the last requirement, an identical projective spectrum on a dense subset would force a fixed bijection between two weight sets by finiteness. Comparing ratios would then express one weight set as a translate of the other, which is impossible because both have mean zero. Just as in \S1.7, generic choices exist inside any prescribed unramified torus pattern, independently of torus coordinates. We avoid the corresponding linear relations before exponentiation, and use the value $8$ at the identity for the trace conditions.
+
+Any Galois automorphism carrying one row to another identifies their 24-element root-value sets. At this test, the elementary symmetric polynomials of the exterior action are recoverable from the normalized eigenvalues and common product in any selected eight. They agree across all extensions of the row by the auxiliary comparison, so their coefficients lie in the indicated copy of $K_0$.
+
+The resulting map on root values respects inverse pairs and root sums, so it is an isometry of $R$. Indeed, for unequal nonopposite roots the inner product is $-1$ when their sum is a root, $1$ when their difference is a root, and $0$ otherwise. So the map preserves the Gram matrix, and the Gram matrix determines the linear extension. By (2.1), this isometry carries the three normalized lists to their counterparts in the target row. It acts on the selected eights via the given permutation of embeddings, which fixes the permutation on all three since at least two are selected.
+
+Take a finite Galois extension $M/\mathbb Q$ containing the normal closure of $K$, so that over $M$ the action in each row lies in $W$. By the preceding comparison, the splitting field generated over $M$ by the root values across all rows is Galois over $\mathbb Q$, with faithful joint action over $M$.
+
+To summarize the algebraicity of this construction, both the 24 root values and all three normalized lists are algebraic at these good classes. The selected normalized spectra come directly from good polynomials, their ratios determine the root values, and (2.1) reconstructs the third spectrum even when only two eights are selected. Once a test is built in one full row, global conjugation supplies the data in the remaining rows, so no full realizations of independent rows are needed at the starting characteristic. Fixing the root values fixes all selected lists, which are pairwise distinct and indexed by the extensions of that embedding. The splitting field of these root values over the given copy of $K_0$ thus contains the normal closure of $K/K_0$.
+
+\subsection{A three-cycle at the first local form}
+
+We now seek an element of order three in $W$ belonging to the local splitting group of a good test. Any such element induces a three-cycle on the four opposite pairs of every eight, because the kernel on unsigned letters is a two-group in any of these coordinates. To find one, we look at the defining cocycle of the adjoint form over $k_0$.
+
+\textbf{A fixed diagram label.} Adopting vector coordinates for a fixed label yields a descended degree-eight algebra equipped with an orthogonal involution. The pinned diagram stabilizer of the vector label has order two, its nontrivial outer class is realized by an improper orthogonal change of basis, and inner changes are proper. So any cocycle stabilizing that label acts on the matrix algebra preserving its adjoint involution, which places the local model among the two orthogonal models of \S1.5, even when the fixed vector label differs from that of the initial member.
+
+Applying the $(1,3)$ construction of \S1.6 yields an element with regular squares acting as a three-cycle on the four pairs of that fixed vector label. Its Galois action lies inside the signed permutations of four letters, a group of order $2^4\cdot4!=2^7\cdot3$ with only one factor of three, so raising to a suitable power prime to three strips away the two-part and gives an order-three element. Its diagram action has odd order while fixing a label whose stabilizer in the diagram group has order two; hence it lies in $W$ and induces a three-cycle on all three sets of pairs. Because the four positive Lie eigenvalues vary freely geometrically in the trace constructions, we can enforce the extra generic exclusions of \S2.1 at the same time.
+
+\textbf{Transitive diagram action.} By \cite[Proposition 5.5.8]{Sc}, a trialitarian Lie algebra over a $p$-adic field is quasi-split. Its adjoint group is therefore the pinned diagram twist and contains an explicit split $A_2$ Lie subalgebra fixed by the diagram group. Write the simple roots as
+\[
+e_1-e_2,\quad e_2-e_3,\quad e_3-e_4,\quad e_3+e_4 .
+\]
+Both the central node $\beta=e_2-e_3$ and the sum $\gamma=e_1+e_3$ of all four simple roots are diagram-invariant. Indeed, the four simple roots add up to $e_1+e_3$.
+
+Bracketing the central pinned root vector successively with the three outer pinned root vectors produces a root vector for $\gamma$. Every intermediate sum is a root, and the three outer operators commute because the outer nodes are pairwise orthogonal, so that root vector is fixed. Applying the same recipe to the negatives, we get two simple roots $\beta,\gamma$ with $\langle\beta,\gamma\rangle=\langle e_2-e_3,e_1+e_3\rangle=-1$. Together with their sum and the negatives, they span a split $\mathfrak{sl}_3$ over $k_0$. Restricted to this subalgebra, a standard eight splits into the weights of a standard three, its dual, and two zeros. Here $e_1,-e_3,-e_2$ have successive differences $\gamma$ and $\beta$, and their sum $e_1-e_2-e_3$ is orthogonal to both $\beta$ and $\gamma$, as is $e_4$. Diagram symmetry gives the same restriction in both other eights.
+
+Choose a cubic extension $A/k_0$ whose defining cubic remains irreducible over $k$. If $k$ does not contain the unramified cubic, take that extension; otherwise $k/k_0$ is the unramified cubic, and a totally ramified Eisenstein cubic works. Let $X$ act on the standard triple by multiplication by a trace-zero element $b\in A$ whose conjugates are nonzero with pairwise distinct squares, avoiding proper hyperplanes in the trace-zero plane. On the eight-dimensional module, $X$ has Lie eigenvalues given by three opposite pairs from these conjugates plus two zeros. Since its roots are sums and differences of distinct coordinates and only one coordinate vanishes, $X$ is regular semisimple in the ambient Lie algebra, so its centralizer torus is defined over $k_0$.
+
+Local coefficient conjugation over $k$ preserves normalized polynomials and supplies a projective intertwiner by \cite[\S2.2]{GoA}. By density, its effect on the adjoint descent matches Pink's, so local Galois over $k$ fixes the starting vector label. On this eight, local Galois over $k$ permutes the three nonzero weight pairs of the centralizer torus as the embeddings of $A$ while fixing the zero pair. Irreducibility of the cubic over $k$ provides a three-cycle, and taking the three-primary part gives an order-three element in $W$ just as in the first case.
+
+The two zero eigenvalues serve only to pin down the torus. Pick a generic $k_0$-rational Lie element inside that same torus, keeping the Galois action on the abstract weights while separating all eigenvalues and imposing the root exclusions of \S2.1. This is always possible, because the $k_0$-points of the Lie algebra are Zariski dense and the exclusions are proper linear equations after scalar extension. The resulting good test has no repeated eigenvalue.
+
+In both cases, scale by a sufficiently small scalar and exponentiate. By equivariance and distinctness, this yields the exact prescribed permutation action on both the roots and the normalized lists while keeping the normalizing sums nonzero. Simple-root continuity over a finite Galois splitting extension preserves these finite root conditions and the multiplicative labeling in an open neighborhood, so openness and Chebotarev produce the required good test over $B$.
+
+\subsection{From the first test to independent Weyl groups}
+
+Consider the order-three element over $K_0$ from the local decomposition group. Its diagram action is trivial, and its unsigned action in every eight has cycle type $(3,1)$. By Chebotarev, infinitely many places $u_0$ of $K_0$ split completely in $K$ with this Frobenius action. At any place $u$ of $K$ above $u_0$, this three-cycle cannot preserve a partition of the four pairs into two subsets of size two, even up to permutation. An order-three action on two blocks must be trivial, yet a three-cycle on four letters fixes no two-element subset. By \S\S1.3--1.4, this rules out $4+4$ at every realization above $u_0$, including on the residual $D_0$ for all sufficiently large primes. We obtain full orthogonal groups over every extension of $u_0$, together with absolute irreducibility on the residual commutator.
+
+At such a place $u_0$, Pink's theorem and the field calculation show that the adjoint projective image is open over $(K_0)_{u_0}=K_u$. Apply \cite[\S4.1]{GoA} separately to each selected eight on $\Delta_B$, whose commutator traces lie in $K_u$ by \cite[\S2.2]{GoA} and whose residual image contains $D_0$. This yields a unimodular quadratic space, which is in fact split. By Zariski density of the rational pairs, the graph between two of these adjoint projections descends to the common local field. The diagram action therefore fixes two distinct vector labels, and hence the third as well.
+
+In vector coordinates a proper orthogonal change is inner, while an improper one differs by an inner action from the interchange of the two isotropic lines in a single hyperbolic plane. This changes one sign and exchanges the other two eights. Since the diagram action is trivial, the determinant of a trivializing isometry is fixed under local conjugation, so the discriminant is square. A unimodular space of dimension eight with square determinant has split reduction and thus is split at the odd unramified places in use.
+
+Let $M/\mathbb Q$ be a finite Galois extension that also contains any fixed finite Galois fields where complete splitting is sought. For one embedding of $K_0$, we construct independent fields of root values over $M$. Write $M'$ for the compositum of $M$ with the preceding root fields in this row, which is Galois over that copy of $K_0$.
+
+For each of the five local prescriptions below, choose a place above the specified copy of $K$. Complete splitting on the labels lets us read every local decomposition group in the same global vector coordinates. Any relabelling preserving this eight is a signed permutation, so it preserves the unsigned cycle types, the change of two signs, and the root reflection property used below. At four fresh places of the preceding paragraph in distinct large rational characteristics, prescribe the following actions in the same selected vector label on \textbf{one} good test:
+
+\begin{itemize}[leftmargin=1.8em,itemsep=3pt]
+\item Use the unsigned permutations $(4),(3,1),(2,1,1)$ with positive cycles at three places.
+\item At the fourth prescribe a diagonal change of exactly two signs.
+\end{itemize}
+
+By \S1.7 these actions are available, and their Frobenius elements belong to $W$ because these places split over the selected labels. On unsigned letters they generate $S_4$ via double transitivity and the transposition, while conjugates of the diagonal change generate the full even sign subgroup, so the group over $K_0$ contains $W$. The subgroup with trivial diagram permutation acts faithfully on the chosen vector set, though we have not yet established the relative group over $M'$.
+
+Take a \textbf{fifth} fresh place as above of yet another rational residue characteristic unramified in $M'$. In the split form, place the hyperbolic four-space on a ramified quadratic and its dual as in \S1.8, with generic parameters on the other two hyperbolic planes. On the signed vector labels, inertia acts as an ordinary transposition of two coordinates and their negatives while fixing the others. Up to signed relabelling, its negative eigenspace is therefore the line of a single root $e_i-e_j$. That supplies one root reflection of $D_4$, and the extra genericity conditions of \S2.1 are available in this torus as well. By pro-group independence and Chebotarev on $G_L$, all five prescriptions are open and simultaneous.
+
+The relative kernel over $M'$ is normal in the new group over $K_0$ and contains this reflection because $M'$ is unramified at the fifth place. Conjugating by $W$ yields all root reflections and thus all of $W$. Since $M'$ contains the normal closure of the selected labels, the upper containment in $W$ also holds, proving the required independence over $M$ in one row.
+
+By conjugation, the same independence holds separately for every other embedding of $K_0$. Over the kernel fixing $M$ in the compositum of all conjugate root fields, a uniform element in each row has independent uniform Weyl actions across columns. An order-three action occurs with probability at least $1/192$ per column and gives the required obstruction on each selected eight. Across $N$ columns, the probability that any row lacks such a test is at most
+\[
+[K_0:\mathbb Q](191/192)^N ,
+\]
+which drops below one for large $N$. After finite omissions for the tests and the envelope, Chebotarev over $\mathbb Q$ supplies infinitely many rational primes split completely in $M$ that satisfy the obstruction in every row.
+
+\subsection{Separating rows and computing the return}
+
+At a completely split auxiliary prime of this kind, the splitness argument above applies independently to every row. Within a given embedding of $K_0$, the projections are linked by graphs; otherwise they would vary independently on a product despite equality of the nonconstant exterior traces. Across different embeddings of $K_0$, no graph can occur because it would identify the adjoint traces. Choosing one adjoint per row, \cite[\S3.1]{GoA} gives joint openness over $L$ as well.
+
+For each new column, pick auxiliary rational primes split completely in $M$ and in the compositum of the preceding fields over every row, which \S2.3 provides for the larger Galois field. At a designated row, repeat the four unramified prescriptions of \S2.3 at places above the specified copy of $K$, while requiring the identity at every other row on those same auxiliary primes. The conditions of \S2.1 can be imposed at the same time.
+
+One prescribes only one adjoint action per row, since it fixes the other selected eights there. Conjugation preserving the chosen vector label leaves unchanged both the unsigned cycle type and the property of flipping exactly two signs with trivial unsigned permutation. Frobenius therefore supplies elements fixing every prior column and acting trivially on every other row of this column. They generate $W$ in the designated row, so by conjugation over $\mathbb Q$ and induction the joint group over $M$ is $W^{hN}$ for $h=[K_0:\mathbb Q]$ and $N$ columns.
+
+Fix the Frobenius action $\sigma$ on $M$. Around a cycle of rows of length $f_0$, the return isometry $g$ on $R$ in a given column is uniform in one coset of $W$ inside $\operatorname{Aut}(R)$, independently across columns. That holds because multiplying any lift of $\sigma$ by the normal kernel inserts a free independent copy of $W$ at each row transition. The permutation on the three eights, determined by $\sigma^{f_0}$ on the selected ones, specifies this coset. For a chosen place of $K$ above the cycle, let $s$ be the orbit length of its selected eight under that permutation. Its residue degree over $\mathbb Q$ is $f_0 s$, and the local test uses \textbf{$g^s$}. After the usual finite omissions, the same statement governs unramified residue-field factorization and unramified local-field Frobenius.
+
+\textbf{Length one.} In coordinates where the chosen eight is the vector action, the coset consists of all signed permutations of one specified parity. It contains both an unsigned four-cycle and an unsigned identity, with individual signs chosen to give that parity, so the two tests in \S1.3 apply.
+
+\textbf{Length two.} Work in vector coordinates for the eight fixed by the diagram transposition, whether or not it was selected; the explicit three-cycle below makes such coordinates available. Here the coset consists of the odd signed permutations. The fourth power of a signed four-cycle is the product of its signs times the identity. So a single sign change has square the identity, whereas a four-cycle with one sign change has fourth power $-I$ on the lattice, so its square acts on the chosen eight with square negation. The two returns therefore give the incompatible signs in (1.5).
+
+\textbf{Length three.} Identify the Euclidean coordinates with the quaternion basis $1,i,j,k$. Left multiplication by
+\[
+q=(-1+i+j+k)/2
+\]
+satisfies $q^2+q+1=0$, since $(i+j+k)^2=-3$ gives $q^2=-(1+i+j+k)/2=-1-q$. It acts as an order-three isometry of $R$. Its columns have four half-unit coordinates and are orthogonal, so the sum or difference of any two has exactly two nonzero coordinates equal to $\pm1$. Because it moves the vector set, it induces a three-cycle on the three eights, and choosing $q$ or $q^{-1}$ gives the required direction.
+
+Right multiplication by $i$ sends the four basis vectors to $i,-1,-k,j$, so it is an even signed permutation commuting with left multiplication and squaring to $-I$. Composing with that right multiplication therefore produces, in either required coset, both an isometry whose cube is the identity and another whose cube has square $-I$. The orientation test applies once more. This is why we took the orientations of the two putative fours into account.
+
+For each of the at most $[K:\mathbb Q]$ places over a rational prime, either required event in a column has conditional probability at least $1/192$. Fix $N$ and omit test characteristics, ramification, and any prime destroying the nonzero differences, trace conditions, or denominators. Finite Chebotarev then bounds the upper natural density of rational primes at which some place misses either event by
+\[
+2[K:\mathbb Q](191/192)^N .
+\]
+Because the counted property is invariant under conjugacy, the union bound needs no independence among places sharing an adjoint. Letting $N$ grow and applying \S\S1.3--1.4 proves irreducibility and the claimed geometric groups in the remaining case.
+
+The initial three-cycle and the tests at the returning powers serve different purposes. The former supplies completely split auxiliary places. For general residue degrees, however, a square or cube of a signed isometry need not furnish the desired four-cycle, which is why (1.5) uses the Pfaffian of an individual four.
+
+\subsection{Integral descent of the adjoint groups}
+
+We can now complete the proof of Theorem~1.1 in both field cases at the rational primes retained in \S1.9 or \S2.4. For the adjoint traces at regular tests, use $a_2/d$ on the orthogonal occurrences and $(T^2-a_2)/d$ on the symplectic ones; each active list generates $K_0$ by \S\S1.3 and~1.9. When $K \ne K_0$, every occurrence is orthogonal. When $K = K_0$, realizations sharing an embedding of $K$ are character twists over $B$ by \cite[\S2.2]{GoA} and thus have the same type. In both cases, realizations inducing the same embedding of $K_0$ have matching adjoint traces on $G_B$ by density, so continuity away from finitely many places identifies the closed local adjoint trace field with $(K_0)_u$.
+
+Any two adjoint representations with matching traces are isomorphic, and each has Zariski closure equal to the simple adjoint group of its named type. Conjugating these closures yields a group isomorphism compatible with the projective representations. Its differential is a Lie algebra intertwiner, uniquely fixed by absolute simplicity and the Lie bracket. Once the coefficient embeddings and representations are chosen, both this group isomorphism and its adjoint action are canonical. By the isomorphism of root data, or by the universal property, it also lifts uniquely to the simply connected covers, after applying local coefficient conjugation when two embeddings determine the same place.
+
+We will use a standard integral automorphism property for our fixed split simple adjoint Chevalley groups $\mathcal H$. Outside finitely many primes, every bracket-preserving automorphism of the integral Lie algebra of $\mathcal H$ arises from an integral group automorphism, and the same remains true over any unramified extension. By \cite[Theorem 7.1.9]{Con}, the full automorphism scheme of $\mathcal H$ is an extension of the constant diagram automorphism group by $\mathcal H$, split by a pinning. Differentiation maps this affine group scheme into the closed linear subscheme of bracket-preserving linear transformations.
+
+In characteristic zero, this differential map is an isomorphism of smooth algebraic groups. Injectivity comes from faithfulness. Conversely, any bracket automorphism preserves the adjoint Lie algebra under conjugation and thus normalizes the connected adjoint group with the same differential, since the Lie algebra has trivial center. By finite presentation, the generic-fibre inverse and both equalities spread out after inverting finitely many primes uniformly across our fixed root systems. Every such automorphism lifts to the simply connected cover. Inner actions lift through the adjoint group, and diagram automorphisms lift through the lifted pinning, including all of $S_3$ in type $D_4$.
+
+Now fix a chosen occurrence at $u$. After discarding finitely many ramified primes, the regular system field enlargement of~\cite{BLGGT} supplies a finite unramified Galois extension $E/\mathbb Q_\ell$ over which the representation, its multiplier, and a stable lattice are all defined. The invariant bilinear form with multiplier spans a unique line, so it descends to $E$. Residual irreducibility established above then forces a primitive integral choice to be unimodular.
+
+To get integral structures, we first go up to a further unramified extension that splits the form and pass to the adjoint model of its isometry group there. A proper similitude induces an integral element of the adjoint group, as one sees by extracting a square root of a unit in an unramified extension and descending the projective class, and since the central isogeny degrees are invertible, the Lie lattice is the usual split classical Lie lattice.
+
+We claim that the reduction of this adjoint representation stays absolutely irreducible, even on the subgroup generated by the order-$\ell$ elements of the standard residual image on $G_B$. Conjugation by a truncated curve in the standard representation preserves any invariant subspace, since on prime-field arguments this bounded-degree action agrees with integral powers, and by \S1.2 and irreducibility these curves generate the whole connected classical group. Its Lie algebra is simple in large characteristic, by the split root spaces and their brackets, so the reduced Lie lattice is absolutely irreducible; \cite[Lemma~1.1]{GoA} for large $\ell$, applied to the subgroup generated by the order-$\ell$ elements and to its commutator, then shows that the commutator of the residual image also acts irreducibly.
+
+Now let $\gamma\in\operatorname{Gal}(E/(K_0)_u)$. The Lie intertwiner constructed above for $\gamma$ is unique, hence defined over $E$, and by residual absolute irreducibility it carries the integral Lie lattice to $c$ times itself for some scalar $c$. Since the Lie lattice equals its own bracket span, applying the intertwiner to brackets gives the same lattice scaled by $c^2$, as in \cite[\S5.2]{GoA}, so $c$ is a unit and the intertwiner preserves the lattice. By the automorphism property above it comes from an integral group isomorphism, and uniqueness gives the descent cocycle condition. Finite \'etale descent then produces $H_u$ and its simply connected cover, with the adjoint image of $G_B$ inside $H_u(\mathcal O_u)$, and the same argument makes the identifications on the remaining occurrences integral over a common unramified extension in their split models.
+
+When $K = K_0$ the situation is simpler, because \cite[\S4.1]{GoA} already provides the integral model for one choice per place $u$. The twists have the same traces on $\Delta_B$ and an absolutely irreducible residual action containing $D_0$, so by uniqueness the resulting integral matrix algebra and unimodular form realize the same adjoint descent. The symplectic group is already simply connected, and in the orthogonal case the lifting argument below shows that the spin cover maps integral points onto the preimage of the finite group $\Omega$.
+
+\subsection{The product on adjoints}
+
+Let $H_u^+$ denote the image of $\widetilde H_u(\mathcal O_u)$ inside $H_u(\mathcal O_u)$. Combining smooth lifting of a residue preimage with Hensel lifting at the identity through the finite \'etale central isogeny shows that $H_u^+$ reduces onto the image of the finite simply connected group. It also contains the entire principal congruence kernel, identifying the two principal congruence kernels. Via the connecting homomorphism into first cohomology of the finite center over the residue field, the quotient $H_u(\mathcal O_u)/H_u^+$ is finite abelian of order prime to $\ell$.
+
+Inner twists over finite fields are trivial by \cite[Theorem 1]{La}, so the residual groups are either split or diagram-twisted, including the triality twist. In large characteristic, \cite[Theorems 5 and 34 and the corollary to Lemma 64]{Ste} shows that the finite simply connected group is generated by its positive and negative unipotent subgroups. It maps onto a nonabelian simple group, and its center equals the residue points of the algebraic center. Its abelianization is therefore both generated by $\ell$-elements and a quotient of a center of order prime to $\ell$. Hence the finite simply connected group is perfect.
+
+At a fixed retained prime $\ell$, reduce the simultaneous adjoint image over $B$, and take the direct sum of the residue Lie algebras obtained by restriction of scalars. Its absolute summands are irreducible by \S2.5. They are also pairwise inequivalent. Different types have different dimensions, and for equal types a finite generating list from the relevant adjoint trace list separates any two embeddings. Away from finitely many rational primes, these finitely many inequalities persist mod $\ell$ and distinguish distinct residue embeddings above a single place $u$.
+
+We now apply the logarithm argument of \cite[\S4.4]{GoA}. Because the standard residual curves generate the full group and the projective kernels on the isometries are central of order prime to $\ell$, each individual finite projection contains a nontrivial element of order $\ell$. Take the $\ell$-part of a simultaneous lift into the joint finite image. In this fixed prime-field dimension, the resulting $\ell$-element has order $\ell$ for all large $\ell$, and its logarithm lies in the Lie algebra of the product.
+
+To see this, split and lift geometrically. A projective unipotent admits a unipotent representative in the isometry group, namely the unipotent part of a lift, and its truncated curve preserves the form by interpolation. By the bounded polynomial identity in large characteristic, conjugation has logarithm equal to the adjoint differential of that standard logarithm. Descent then gives membership for nonsplit models as well.
+
+The prime-field span of these logarithms is an invariant submodule that projects nontrivially onto every inequivalent absolute summand, so it fills the entire Lie space. The argument of \cite[(4.4)]{GoA} now applies directly. In prime-field dimension $d$, pick $d$ matrix coordinates of the product of exponentials whose Jacobian has full rank at the origin. That gives $\ell^d - O(\ell^{d-1})$ arguments with nonsingular derivative, while the isolated-point B\'ezout bound caps each fibre uniformly.
+
+By the split and twisted group-order formulas \cite[Theorem 35]{Ste}, the ambient group has order $O(\ell^d)$, so the index is uniformly bounded. For large $\ell$, every order-$\ell$ element of the ambient group therefore acts trivially on the cosets. Combined with the abelian quotients and perfectness proved above, this shows that the reduction of the simultaneous commutator equals the product of the finite plus groups.
+
+Any closed subgroup of $\prod_{u\mid\ell} H_u^+$ with this full reduction must be the entire product. The logarithms just used all come from the residue plus groups. Raising their lifts in the subgroup to the $\ell$th power produces the logarithms in the first congruence layer via the binomial expansion of \cite[(4.6)]{GoA}. Work in the adjoint representation (whose differential is injective) with $\ell$ exceeding twice the matrix dimension. Smoothness and unramifiedness identify this first layer with the Lie algebra, and powering plus completeness give the higher layers. Applying this first to the image of $\Delta_B$ and then to the closed commutator of the local product gives both surjectivity and topological perfectness.
+
+Any finite simple quotient must be a single simple residue factor. Each such factor possesses a prime-field root subgroup of order $\ell$ on which conjugation induces all square multipliers. The split cases are immediate. In the twisted orthogonal groups, pick a simple root fixed by the diagram automorphism together with its coroot (the central node for the triality twist). Pinned Frobenius then acts by the field power on that root subgroup, and a central quotient preserves it. If the same simple factor appeared in another characteristic, its faithful adjoint representation would yield a generator with an eigenvalue ratio of order $\ell$. The normalizer would then force at least $(\ell-1)/2$ distinct nontrivial ratios, violating the fixed dimension bound. The profinite Goursat argument of \cite[\S4.6]{GoA} therefore gives the full adjoint product
+\[
+\operatorname{im}_{\mathrm{ad}}(\Delta_B)
+                        =\prod_{\ell\in\mathcal L}\prod_{u\mid\ell}H_u^+ .  \tag{2.2}
+\]
+
+\subsection{Recovering the linear actions}
+
+First, the group $J$ is topologically perfect. On a single factor, the closed commutator surjects onto $H_u^+$ by the perfectness just proved. If an element of this commutator lands in the principal congruence subgroup of $H_u^+$, its residue upstairs is central. Raising it to the order $b$ of the geometric center therefore puts it in the upstairs principal congruence kernel. Since $\ell \nmid b$, procyclic extraction makes every element of the downstairs principal congruence kernel a $b$th power within it. The isomorphism between the two principal congruence kernels then forces the entire upstairs principal congruence kernel into the commutator. Because the finite reduction is also perfect, the factor is topologically perfect, and taking finite-support products and closure establishes the claim for $J$.
+
+For any two elements of $G_B$, choose lifts of their adjoint coordinates to simply connected elements over local algebraic closures. By centrality, the commutators of these lifts do not depend on the choices. Galois invariance and integrality of lifts through finite \'etale isogenies place them in $J$. Evaluating under $\Phi$ reproduces the original commutator, because each original matrix agrees up to a scalar with the action of a lift, including on every duplicate coordinate via the specified adjoint identification.
+
+By (2.2), the closed subgroup of $J$ generated by these commutators surjects onto the adjoint product. Combining it with the central kernel recovers $J$, so topological perfectness forces the subgroup to equal $J$. Hence $r(\Delta_B) = \Phi(J)$, and this captures all central correlations among the eight-dimensional factors. Since the quotient by the image of $G_{B^{\mathrm{sol}}}$ is prosolvable, the next equality in (1.3) follows.
+
+It remains to verify the equality over $F^{\mathrm{sol}}$ when $B/F$ is not solvable. Since $B^{\mathrm{sol}}$ contains $F^{\mathrm{sol}}$, only the upper inclusion needs proof.
+
+Every $g \in G_F$ normalizes $\Delta_B$. In a chosen realization, it therefore normalizes the connected derived image and induces an automorphism of the adjoint group. On the dense adjoint image of $\Delta_B$, this automorphism acts simply as conjugation by $g$ on the source, landing in $H_u^+$. Local coefficient conjugation leaves that action unchanged, so the automorphism is defined over $(K_0)_u$. By the absolute irreducibility of the reduced commutator noted in \S2.5 and the bracket-span argument, its differential preserves the integral Lie lattice, so it comes from an automorphism over $\mathcal O_u$ by \S2.5. On every other realization, the induced automorphism agrees with its transport along the matching adjoint isomorphism because both agree on the dense subgroup.
+
+Modulo the inner action of $H_u^+$, the integral automorphism group is solvable of uniformly bounded derived length. Its inner quotient is abelian, and the diagram automorphism group has order at most six, so the derived length is at most $1+2=3$. The product inherits the same bounded derived length. The map from the compact Galois group to this product of finite solvable quotients therefore annihilates $G_{F^{\mathrm{sol}}}$, so on $G_{F^{\mathrm{sol}}}$ every such action lies in the inner action of $H_u^+$.
+
+By (2.2), a single element of $\Delta_B$ realizes the same tuple. Dividing by it leaves scalar matrices in each original occurrence by absolute irreducibility of the connected derived action. Inside the full simultaneous image modulo $\Phi(J)$, the kernel of the map to the product of automorphism quotients consists of scalar tuples and is therefore abelian, making the entire quotient prosolvable. This proves the upper inclusion and completes (1.3). $\square$
+
+Formula (1.3) takes one local input per place of $K_0$. In degree two or three over $K_0$, independent inputs for the separate eight-dimensional factors would already give the wrong adjoint image at completely split primes. Retaining the simply connected group until all eight-dimensional actions are evaluated records the correlated central actions as well.
+
+\section{Detecting the spin group from eigenvalue ratios}
+
+\subsection{Statement and the weight cube}
+
+\textbf{Theorem 3.1.} Let $r\ge3$, $n=2^r$. In a system as in \cite[\S1.1]{GoA} over a number field $F$, suppose one connected derived action is the spin representation of $\operatorname{Spin}_{2r+1}$. Take $B/F$ finite Galois giving connected joint rational monodromies as in \S1.1. Let $K$ be the field generated by the trace-normalized good polynomials \cite[(2.1)]{GoA} on $B$. There is a set $\mathcal L$ of rational primes of natural density one such that at all choices above them the member is strongly irreducible with the same spin action. The geometric group generated by the order-$\ell$ curves on reduction over $B$ is also the full spin group in this action. The residual representation stays irreducible over $M_\ell(F)$. For one realization per place $u$ of $K$ over the retained primes the product $r_{\mathrm{tot}}$ of the original representations satisfies, in suitable local bases,
+\[
+r_{\mathrm{tot}}(\Delta_B)=r_{\mathrm{tot}}(G_{B^{\mathrm{sol}}})
+                    =r_{\mathrm{tot}}(G_{F^{\mathrm{sol}}})
+                    =\prod_{\ell\in\mathcal L}\prod_{u\mid\ell}
+                              \operatorname{Spin}_{2r+1}(\mathcal O_u) .   \tag{3.1}
+\]
+The integral models are split and act by the faithful spin representation, including the scalar center of order two. The case $r=3$ gives an eight-dimensional action of type $B_3$, distinct from the standard actions of type $C_4$ and $D_4$ in Theorem 1.1.
+
+A tensor product of $r$ planes can have exactly the weights of this spin representation. We will recover the edges of the weight cube from the multiplicities of the numerical ratios of eigenvalues and use the Galois permutations of these edges to identify the Weyl group. Section 4 treats the integral Lie lattice, for which equality of weights alone would likewise be insufficient.
+
+The geometric weights of a derived torus at the starting place are
+\[
+\Omega=\left\{\tfrac12(\pm e_1\pm\cdots\pm e_r)\right\}.
+\]
+Here $e_i$ are the standard torus weights in the orthogonal representation of dimension $2r+1$ \cite[Lecture 20]{FH}, and the full weights carry a common scalar shift. By \cite[Theorem 2.7]{Hu}, the same descriptions hold for every connected monodromy on $B$, and by \cite[(1.4)]{GoA} they also hold for the residual envelope at every sufficiently large prime. In the residual case, work with the fixed extension $L/B$, the image $U$ on it, the normal subgroup $D_0=[U,U]$, and the envelope $H$ with $S=H^{\mathrm{der}}$. In characteristic zero, write $H$ for the connected group on $B$ and $S$ for its derived group.
+
+Because the derived weights are distinct, the simple summands on $S$ are distinct and individually $H$-stable, and in the residual case they stay simple and distinct on $D_0$ and on $P=\Gamma^+$ by \cite[\S1.3]{GoA}. On every summand, the determinant forces the derived weights to sum to zero. By formal bi-character comparison \cite[\S1.2]{GoA}, the span of the centered weights restricts isomorphically to the rational weight space of the derived torus. The mean weight of each summand on the full torus is thus precisely the common shift. A connected central torus acts by scalars on each summand and therefore by the same scalar throughout. Hence $H$ is generated by scalars and $S$, and we never need the summands to contain opposite pairs.
+
+For any coefficient choice above a place $u$ of $K$ and any local coefficient automorphism $\sigma$ fixing $K_u$, the representation on $G_B$ is equivalent to its coefficient conjugate up to a character. In the residual case, use the residue cardinality power over $\kappa_u$ and the representation on $U$. Both comparisons come from \cite[\S2.2 and Proposition 2.2]{GoA}, which rely only on normalized polynomials together with the stability and multiplicity-one assertions just checked. In the residue argument, take $\ell>n(n-1)$ and interpolate the trace-determinant identity on unipotent words.
+
+In either case, we get an invertible semilinear transformation $A$ that centralizes the test image projectively and normalizes $S$. In characteristic zero, take the connected derived group of the algebraic closure after adjoining scalars. In finite characteristic, the scalar twist of $A$ vanishes on order-$\ell$ matrices in $U$, so $A$ fixes each one. Because $U$ has bounded index, these very elements furnish the generating curves for $S$, and $A$ carries each curve onto itself.
+
+\subsection{A single coset of the Weyl group}
+
+A generic test has nonzero trace, $n$ distinct eigenvalues, and exactly $3^r-1$ distinct ratios among ordered pairs of distinct eigenvalues. The difference set of the cube is $\{-1,0,1\}^r$. A difference with $j$ nonzero coordinates fixes both endpoints in those $j$ coordinates and leaves the other $r-j$ free, so it occurs $2^{r-j}$ times; as a check,
+\[
+\sum_{j=1}^r\binom rj\,2^j\cdot2^{r-j}=2^r(2^r-1)=n(n-1).
+\]
+So this purely numerical condition rules out extra ratio collisions in any realization of the cube. The pairs of positions whose ratio has multiplicity $2^{r-1}$ are the oriented edges, recovering the cube graph directly from the eigenvalues. Its automorphism group is the signed permutation group $W$. Once a vertex is fixed, an automorphism permutes its neighbors, and distances from that vertex and its neighbors pin down every remaining vertex. Any linear permutation of the weights preserves edges, whether seen via difference multiplicities or via the convex hull.
+
+Choose a maximal torus $T$ of $S$ and identify its weight lines with this cube. At a generic test split completely in $L$, the matrix is a scalar times a semisimple element of $S$ with distinct eigenvalues. Because it lies in a torus with diagonalizable ambient centralizer, its connected centralizer in $S$ is a maximal torus. Conjugate that centralizer to $T$ by an element $h_v\in S$. Since $A$ fixes the test matrix up to scalar, $h_v A h_v^{-1}$ normalizes $T$ and permutes the weight lines just as $\sigma$ permutes the normalized eigenvalues. The choice of ordering thus yields the Galois action on the numerical cube up to conjugation in $W$.
+
+All permutations obtained this way lie in a single coset of the Weyl group $W_S$ inside $W$. Take any two tests and form the quotient of their transported semilinear maps. That quotient is linear and normalizes $T$, and it lies in $S$ because $A$ normalizes $S$ and both conjugating elements belong to $S$. So it acts by $W_S$. Once one generic test splits completely on the vertices, this coset is $W_S$ itself.
+
+For one fixed $\sigma$, it therefore suffices to exhibit the identity together with two further test patterns:
+
+\begin{itemize}[leftmargin=1.8em,itemsep=3pt]
+\item on the $r$ axes, unsigned permutations of cycle type $r$-cycle, $(r-1)$-cycle with one fixed point, and transposition fixing all other axes, in separate tests;
+\item a signed permutation reversing a single axis while leaving the underlying unsigned permutation trivial.
+\end{itemize}
+
+Both conditions are invariant under conjugation in $W$. The two cycles make the unsigned image in $S_r$ doubly transitive, so the transposition forces it to be all of $S_r$. Conjugating the single axis reversal then generates the full sign group, giving $W_S=W$.
+
+\subsection{The root system and the highest weight}
+
+Because $S$ sits inside the given linear action, every root of $S$ appears among differences of cube weights and therefore has coordinates in $\{0,\pm1\}$. Each root reflection acts on the rational weight space as an ordinary reflection inside the signed permutation group. Its negative line is either a coordinate axis or a signed difference of two axes, leaving only $\pm e_i$ and $\pm e_i\pm e_j$ as possible roots. Both families must occur, because root reflections generate $W_S=W$, while one family alone would give only sign changes or only even signed permutations. Full Weyl symmetry thus forces the root system $B_r$. The cube generates the full weight lattice of type $B_r$, which is generated by the $e_i$ and their half-sum, and by faithfulness this is the character lattice of the torus.
+
+Transitivity on all weight lines forces irreducibility with dominant weight equal to the spin weight. This identifies the group in both characteristics as the simply connected spin group in its spin representation. In finite characteristic, reducing the fixed Chevalley representation away from finitely many primes confirms the match with the standard spin model. A matrix-algebra spanning minor in the Lie generators survives from characteristic zero and gives irreducibility in large characteristic. That pins down the simple module of this highest weight with no case-by-case exclusion of candidate tensor actions. Equation \cite[(1.4)]{GoA} then recovers irreducibility on $D_0$ and $P$, and \cite[\S1.4]{GoA} gives the compositum statement.
+
+\subsection{The first set of tests on an arbitrary local form}
+
+At a full spin choice, the projective group is adjoint of type $B_r$. Write $R_j(v)$ for the set of nonunit eigenvalue ratios of multiplicity $2^{r-j}$ at a generic test. Summing over short and long roots yields the adjoint trace
+\[
+r+\sum_{x\in R_1(v)} x+\sum_{x\in R_2(v)} x,              \tag{3.2}
+\]
+which lies in $K$ by its numerical definition. Here $R_1(v)$ holds the $2r$ short-root values and $R_2(v)$ the $2r(r-1)$ long-root values, and $r+2r+2r(r-1)=r(2r+1)$ is the dimension of the adjoint representation. Conversely, innerness of all automorphisms of $B_r$ descends the normalized spin coefficients to the adjoint trace field.
+
+By the connected joint comparison of \S1.3, restricting to generic good tests split in $L$ does not shrink $K$. The generic conditions are open dense on the cube torus, and hence in every connected image. Setting $k=K_u$, \cite[Proposition 0.6(a) and Theorem 0.7]{Pi} shows that the projective image is open in the $k$-points of a form of $\mathrm{SO}_{2r+1}$ on both $G_B$ and $G_L$. Since the center and outer automorphisms are trivial, every such form comes from an odd-dimensional quadratic space.
+
+We need the signed action on the $r$ nonzero opposite pairs in the standard orthogonal Lie calculation, which directly dictates the action on the spin cube. For an orthogonal Lie element with eigenvalues $0,\pm z_i$, the spin weights take the values $(\pm z_1\pm\cdots\pm z_r)/2$. We scale by a small scalar and exponentiate, so that the projective spin ratios become the exponentials of the weight differences, and we avoid finitely many rational linear equations to ensure genericity. Near the identity the trace is nonzero and trace normalization commutes with the permutation. This uses only the characteristic-zero Lie homomorphism, with no global spin lift of an adjoint element.
+
+Following the trace construction of \cite[\S2.2]{GoC}, pick an unramified \'etale algebra with the desired unsigned cycle degrees. Set $c$ equal to the nonsquare unit defining the unramified quadratic extension on one factor and to $1$ on all others. Multiplying square roots of $c$ across the embeddings of that factor yields a square root of its norm on which Frobenius cycles the embeddings and flips sign at the last step. The norm therefore defines the unramified quadratic class over $k$, which is nonsquare even at dyadic places. Scaling as in \cite[\S2.2]{GoC} matches any prescribed Hasse invariant, and Frobenius realizes the chosen unsigned permutation with a single negative cycle. When the algebra is split, this supplies the required axis reversal.
+
+To obtain the identity on the full cube for the \textbf{same local Galois element}, take the split algebra again, setting $c$ to a uniformizer on one factor and $1$ on the others. Its norm is still nonsquare so the same Hasse adjustment works, while the attached quadratic extension is now ramified. Pick a lift of unramified Frobenius that fixes this ramified quadratic extension. It gives the identity on the new cube while keeping all previous unramified actions.
+
+For each of these finitely many good tests, continuity of simple roots over a finite splitting field preserves the generic eigenvalue configuration and its permutation action locally. Openness and Chebotarev's theorem therefore supply good tests split in $L$. The starting local decomposition group provides an element in their joint splitting field over $K$ realizing all patterns simultaneously, so Chebotarev's theorem yields infinitely many places of $K$ seeing all these types. By \S\S3.1--3.3, every choice at a sufficiently large place of this kind has full spin action in both characteristics. We call such places certified.
+
+\subsection{Independent signed permutations}
+
+A column now consists of \textbf{one} generic test. Its splitting group over $K$ acting on the normalized roots is a subgroup of $W$, since the numerical graph is defined over $K$. We need full independent copies of $W$ for arbitrarily many columns, including their conjugates.
+
+Fix a normal closure $M$ of $K$. For a first series of columns, work in one embedding of $K$. At fresh certified places of distinct large odd residue characteristics, choose the following local types in one new column, avoiding ramification in $M$ and all previous fields for the inertia steps:
+
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+\item Prescribe unsigned $r$- and $(r-1)$-cycles and a transposition at three places, as in \S3.4. The projection onto $S_r$ over $K$ is full.
+\item At another place use the split algebra with one uniformizer, so inertia reverses one axis while all other axes are rational.
+\item At one more place, prescribe a ramified quadratic on two axes with inertia fixing all other axes. Because the isotropic index over the odd local field is at least $r-1\ge2$, we can place a hyperbolic four-space on the quadratic and its dual, using multiplication and minus transpose. On the remaining odd space (which has at least one axis), choose rational axes with unramified eigenvalue extensions via the split-algebra construction of \S3.4 with a nonsquare unit on one factor and the Hasse adjustment, giving an inertia transposition in projection.
+\end{enumerate}
+
+These conditions hold arbitrarily close to the identity, so independence at distinct rational residue characteristics yields one good prime split in $L$ that realizes them jointly. In the relative kernel over the earlier fields we have both a single sign and a transposition in projection. Normality and the full unsigned projection generate all individual signs and every transposition in projection, so this kernel realizes all of $W$. That proves independence in one embedding, and therefore separately in every embedding.
+
+Put $h=[K:\mathbb Q]$. Among uniform elements over $M$, the probability that some embedding misses any of the at most five types of \S3.2 across $N$ columns is at most
+\[
+5h(1-1/|W|)^N .                              \tag{3.3}
+\]
+For large $N$, finite Chebotarev yields completely split rational primes at which every embedding is certified. At each such prime, no graph can link two embeddings. Adjoint automorphisms are inner, so a graph would identify normalized spin polynomials, contradicting the field comparison of \S3.4. The Lie algebra of the joint compact image is thus an ideal in the full product algebra over $\mathbb Q_\ell$ with all projections full. As in \cite[\S3.1]{GoA}, this proves openness of the simultaneous image in representatives for all embeddings.
+
+Repeat the construction at these split primes. Prescribe the unramified types of step~1 on one designated row, and impose the ramification of the two inertia steps on that row alone, keeping unramified eigenvalues in every other row. The inertia elements then fix $M$, all earlier conjugate fields, and every other row. Look at the subgroup fixing the specified embedding of $K$, whose unsigned action at the designated row is all of $S_r$ by step~1. The subgroup supported in that row is normal inside it, so it contains a full copy of $W$ there. Conjugation over $\mathbb Q$ gives the other rows separately, producing the product $W^{hN}$ over $M$.
+
+For an arbitrary rational Frobenius, condition on its action on $M$. Every transition between two cube graphs is a graph isomorphism, so after choosing graph coordinates these transitions are independent uniform signed permutations across rows and columns of the kernel. Each return around a cycle of embeddings is therefore uniform in $W$, independently across columns, and (3.3) bounds the upper natural density of rational primes with any failure. For each finite collection, omit the primes affecting field ramification, denominators, trace, eigenvalue or ratio differences, and the characteristics of the tests. Then the graph and the permutations agree in characteristic zero and on reduction. Letting $N$ grow proves the assertion.
+
+This completes the irreducibility and geometric group assertions of Theorem 3.1. The remaining issue is to find integral adjoint coordinates from the given spin representation. We do this without prescribing an integral identification of the initial stable lattice.
+
+\section{Recovering the bracket on the spin lattice}
+
+\subsection{The adjoint trace and the saturated submodule}
+
+First, the generic adjoint traces in (3.2) generate $K$. At a completely split auxiliary rational prime with all choices full (as constructed in \S3.5), the simultaneous image over distinct embeddings is open. Equality of all generic adjoint values at two embeddings would therefore force equality across the whole product by continuity and density. That contradicts the fact that the adjoint trace varies nonconstantly on the split geometric torus. Pick finitely many such values generating $K$, and discard the finitely many rational primes below the tests, denominators, or nonzero conjugate differences. Then the adjoint traces separate the residual embeddings at every remaining prime, and the closed local trace field equals $K_u$.
+
+Fix a member above a retained prime, and write $n = 2^r$ and $d = r(2r+1)$. After deleting finitely many ramified primes, regularity and \cite[Lemma 5.3.1(3)]{BLGGT} provide a finite unramified Galois extension $E/\mathbb Q_\ell$ containing $K_u$ and a field of definition for this member. Choose a stable $\mathcal O_E$-lattice $T$, let $\mathfrak s$ be the Lie algebra of the characteristic-zero derived group inside the endomorphisms, and put
+\[
+\mathfrak t=\mathfrak s\cap
+                                \operatorname{End}_{\mathcal O_E}(T).
+\]
+
+Then $\mathfrak t$ is a bracket-closed saturated lattice of rank $d$. Its reduction injects into the endomorphisms of the reduction of $T$, an algebra that already contains the original residual group because the reduction is absolutely irreducible by \S3. By normality, the residual order-$\ell$ elements stabilize the reduced lattice. Polynomial interpolation in conjugation extends this invariance to their algebraic curves. So the reduced lattice is a submodule for the geometric spin group acting on the reduced spin module by \S3.
+
+To identify this submodule, let $V$ denote the spin representation and $W$ the $(2r+1)$-dimensional standard orthogonal module. In characteristic zero, the conjugation action decomposes as
+\[
+\operatorname{End}(V)=\bigoplus_{i=0}^r\wedge^i W .       \tag{4.1}
+\]
+Indeed, the even Clifford algebra accounts for all endomorphisms of $V$, antisymmetrization identifies its underlying module with the even exterior powers of $W$, and Hodge duality in odd dimension produces this sum \cite[Lectures 19--20]{FH}. As a check on dimensions,
+\[
+\sum_{i=0}^r\binom{2r+1}{i}=\tfrac12\,2^{2r+1}=2^{2r}=n^2 .
+\]
+Each exterior power $\wedge^i W$ is irreducible, since its highest weight $e_1+\cdots+e_i$ has Weyl dimension $\binom{2r+1}{i}$, and all summands have distinct dimensions.
+
+Both this decomposition and the irreducibility of its summands carry over to the fixed split spin module over algebraically closed fields of all sufficiently large characteristics. Take fixed integral Chevalley models for the two modules, choose the isomorphism (4.1) over $\mathbb Q$, and clear denominators in both directions. Flatness then spreads out equivariance over the group scheme after inverting finitely many primes. On each exterior power, the Lie operators generate the full endomorphism algebra in characteristic zero. One nonzero minor on finitely many products of integral operators therefore yields irreducibility after reduction outside finitely many primes. Since its highest weight again pins down the spin module as in \S3.3, (4.1) holds for the residual spin action without any prior integral identification of $T$ with a Chevalley lattice.
+
+When $r \ge 3$, every summand with $i \ge 3$ has dimension strictly greater than $d=\binom{2r+1}{2}$, because $\binom{2r+1}{3}=\frac{2r-1}{3}\,d>d$ and the binomial coefficients increase up to $i=r$. Also $1 + (2r+1) < d$. Thus $\wedge^2 W$ is the unique $d$-dimensional submodule. Since the geometric residual spin group acts faithfully, its Lie algebra is one such submodule and hence coincides with the reduction of $\mathfrak t$, including the bracket because both use the matrix commutator. This reduction is therefore a simple Lie algebra. Curve interpolation makes its action under the subgroup generated by order-$\ell$ elements absolutely irreducible, and \cite[Lemma~1.1]{GoA} gives irreducibility on the residual commutator just as in \S2.5.
+
+\subsection{Lifting the bracket}
+
+A small deformation argument now supplies a split Lie model after an unramified enlargement. Let $\mathfrak b$ be a fixed split Chevalley Lie lattice of type $B_r$ over the integers. For large primes, its reduction satisfies
+\[
+H^2(\mathfrak b_{\overline{\mathbb F}_\ell},
+                         \mathfrak b_{\overline{\mathbb F}_\ell})=0 .
+\]
+In characteristic zero this vanishing is the second Whitehead lemma \cite{Wei}. By matrix minors, the two adjacent differentials in the integral Chevalley--Eilenberg complex keep their characteristic-zero ranks outside a finite set. We use this only for one fixed Lie algebra and its adjoint module.
+
+Over a further finite residue extension, choose the isomorphism of the two reduced brackets from \S4.1, extend $E$ unramifiedly to that residue field, and lift the matrix isomorphism arbitrarily to the integer ring. Suppose this lift identifies the brackets modulo $\ell^j$. Transporting the bracket on $\mathfrak t$ to $\mathfrak b$ and dividing the difference by $\ell^j$ modulo $\ell$ gives an alternating two-cochain $c$, which is a cocycle by the Jacobi identity linearized modulo $\ell^{j+1}$.
+
+By scalar extension, the cohomology vanishes over the finite residue field too. Changing basis by $1+\ell^j A$ adds to $c$ the coboundary
+\[
+[Ax,y]+[x,Ay]-A[x,y],
+\]
+so we may choose $A$ to cancel $c$. Iteration and completeness produce a Lie isomorphism over $\mathcal O_E$. By the bracket-scheme argument of \S2.5, the adjoint action on this lattice takes values in the split integral automorphism group of type $B_r$, which has no diagram automorphisms.
+
+\subsection{Descent and the full product}
+
+The unique bracket-preserving intertwiners between coefficient conjugates over $K_u$ preserve the Lie lattices. By irreducibility of the reductions they stabilize the lattices up to homothety. A scaling by $c$ multiplies the bracket span by $c^2$, so only a unit scaling preserves the bracket span, and this span is the whole lattice by \S4.1 and Nakayama's lemma. Descending as in \S2.5 produces a smooth adjoint integral group together with its simply connected cover. Both are split over $\mathcal O_u$ before any statement about the size of the image. Type $B_r$ has no diagram symmetry, so the descent is inner. Lang's theorem \cite{La} gives a residue point on the resulting isomorphism torsor for the connected adjoint group, and smoothness lifts that point to $\mathcal O_u$.
+
+We now apply \S\S2.6--2.7 to these adjoint representations, checking directly that the logarithms used there span the integral first layer after reduction.
+
+By \S4.1, the algebraic action on the reduction of $\mathfrak t$ is the adjoint representation of the residual spin group. The exponential curves on $T$ generate this simple group and its adjoint kernel is central of order two, so the finite adjoint image contains nontrivial elements of order $\ell$. Over the geometric residue field, expanding the conjugation curve in fixed dimension for large $\ell$ shows that the logarithm in the conjugation representation is the restriction of the commutator with the original matrix logarithm. It therefore lies in the adjoint Lie algebra. Equivalently, one may work in the split standard odd orthogonal model of the descended group.
+
+By \S4.1, the residue Lie summands coming from distinct embeddings are pairwise inequivalent, including above a single place of higher residue degree. By absolute irreducibility, the prime-field span of the simultaneous logarithms is invariant with nonzero projection to each summand, so it fills the whole space. Multiplying a basis of exponential curves and applying the Jacobian count of \S2.6 yields bounded index. The reduction therefore contains the finite adjoint plus groups, and their product equals the finite commutator image.
+
+Raising lifts to powers supplies every congruence layer in the adjoint representation by \S2.6. The root-subgroup multiplier test in dimension $d$ separates finite simple quotients across distinct large characteristics, and this gives the simultaneous adjoint product. By \S2.7, the simply connected integral groups are topologically perfect. Every original matrix on $G_B$ differs by a scalar from the action of an adjoint lift, so lifting commutators recovers their exact product inside the faithful spin representations. The normalizer argument of \S2.7 then extends the equality to the solvable closure over $F$, even when $B/F$ is nonsolvable.
+
+Finally, the spin representation of the split simply connected group on the geometric generic fibre is uniquely determined by its highest weight. After the permitted local changes of basis, (3.1) therefore acts via the standard spin representations on the integral points, realized on a stable Chevalley lattice for each factor. No prior integral identification of $T$ with that lattice is needed. This completes the proof of Theorem~3.1. $\square$
+
+
+\section*{Discussion}
+\addcontentsline{toc}{section}{Discussion}
+
+The retained prime sets $\mathcal{L}$ in Theorems~1.1 and~3.1 have natural density one rather than a finite complement, and we do not know whether they can be replaced by cofinite sets of rational primes. A second question concerns other groups: does the eigenvalue-ratio and saturated-lattice Lie-bracket method of Sections~3--4 extend to half-spin representations of $\operatorname{Spin}_{2r}$ ($r \ge 5$) and to the minimal representations of $F_4$, $E_6$, $E_7$, and~$E_8$?
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+
+\begingroup
+\raggedright
+\begin{thebibliography}{BLGGT}
+
+\bibitem[BLGGT]{BLGGT}
+T.~Barnet-Lamb, T.~Gee, D.~Geraghty, and R.~Taylor, \emph{Potential automorphy and change of weight}, Ann.\ of Math.\ (2) \textbf{179} (2014), no.~2, 501--609.
+
+\bibitem[Con]{Con}
+B.~Conrad, \emph{Reductive group schemes}, in \emph{Autour des sch\'emas en groupes, Vol.~I}, Panor.\ Synth\`eses, vol.~42--43, Soc.\ Math.\ France, Paris, 2014, pp.~93--444.
+
+\bibitem[Dai]{Dai}
+B.~Dai, \emph{Irreducibility of polarized automorphic Galois representations of type $G_2$}, preprint (2026), arXiv:2611.39157v2.
+
+\bibitem[FH]{FH}
+W.~Fulton and J.~Harris, \emph{Representation Theory: A First Course}, Graduate Texts in Mathematics, vol.~129, Springer-Verlag, New York, 1991.
+
+\bibitem[Go1]{GoA}
+D.~Goel, \emph{Galois Images Break the Single-Prime Barrier in Ranks Three to Six}, preprint (2026).
+
+\bibitem[Go2]{GoB}
+D.~Goel, \emph{Symplectic and Orthogonal Galois Images Break the Single-Prime Barrier up to Rank Six}, preprint (2026).
+
+\bibitem[Go3]{GoC}
+D.~Goel, \emph{$G_2$ and Odd Orthogonal Galois Images Break the Single-Prime Barrier}, preprint (2026).
+
+\bibitem[Hu]{Hu}
+C.~Y.~Hui, \emph{Monodromy of subrepresentations and irreducibility of low degree automorphic Galois representations}, preprint (2023), arXiv:2208.04002v2.
+
+\bibitem[KT]{KT}
+M.-A.~Knus and J.-P.~Tignol, \emph{Triality and \'etale algebras}, in \emph{Quadratic Forms, Linear Algebraic Groups, and Cohomology}, Dev.\ Math., vol.~18, Springer, New York, 2010, pp.~259--286, arXiv:0912.3405.
+
+\bibitem[La]{La}
+S.~Lang, \emph{Algebraic groups over finite fields}, Amer.\ J.\ Math.\ \textbf{78} (1956), 555--563.
+
+\bibitem[Pi]{Pi}
+R.~Pink, \emph{Compact subgroups of linear algebraic groups}, J.\ Algebra \textbf{206} (1998), no.~2, 438--504.
+
+\bibitem[Sc]{Sc}
+T.~Schoeneberg, \emph{Semisimple Lie algebras and their classification over $p$-adic fields}, M\'em.\ Soc.\ Math.\ Fr.\ (N.S.) \textbf{151} (2017).
+
+\bibitem[St]{St}
+The Stacks Project Authors, \emph{The Stacks Project}, Tag~074Z (Splitting fields, Theorem~11.8.2).
+
+\bibitem[Ste]{Ste}
+R.~Steinberg, \emph{Lectures on Chevalley Groups}, Yale University, 1967; reprinted in University Lecture Series, vol.~66, Amer.\ Math.\ Soc., Providence, RI, 2016.
+
+\bibitem[Wei]{Wei}
+C.~A.~Weibel, \emph{An Introduction to Homological Algebra}, Cambridge Studies in Advanced Mathematics, vol.~38, Cambridge University Press, Cambridge, 1994.
+
+\end{thebibliography}
+\endgroup
+
+\end{document}

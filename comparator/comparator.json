@@ -1,0 +1,33 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "SpinBigImage",
+  "definition_names": [],
+  "theorem_names": [
+    "SpinBigImage.sec4_6_simultaneous_product",
+    "SpinBigImage.sec4_6_ratio_bound",
+    "SpinBigImage.sec4_7_perfect_prosolvable",
+    "SpinBigImage.sec9_5_central_lift",
+    "SpinBigImage.sec1_3_unipotent_order",
+    "SpinBigImage.lemma_1_1",
+    "SpinBigImage.sec2_1_normalized_scaling",
+    "SpinBigImage.sec14_2_cube_differences",
+    "SpinBigImage.sec14_2_unsigned_generation",
+    "SpinBigImage.sec14_2_sign_generation",
+    "SpinBigImage.sec10_5_octonion_norm",
+    "SpinBigImage.sec10_5_trace_normalization",
+    "SpinBigImage.sec9_3_adjoint_trace_formula",
+    "SpinBigImage.sec9_3_adjoint_trace_matrix",
+    "SpinBigImage.sec9_3_multiplicity_tables",
+    "SpinBigImage.prop_6_2_subset_sums",
+    "SpinBigImage.prop_6_2_pairing_product",
+    "SpinBigImage.prop_6_2_progression",
+    "SpinBigImage.lemma_1_2_inequality",
+    "SpinBigImage.sec15_1_dimension_count"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}
