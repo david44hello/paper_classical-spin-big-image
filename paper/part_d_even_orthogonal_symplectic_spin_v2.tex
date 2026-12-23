@@ -11,7 +11,7 @@
 \usepackage{xcolor}
 \usepackage{tikz}
 \usetikzlibrary{patterns}
-\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue!65!black,
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue,
   pdftitle={Even Orthogonal, Symplectic and Spin Galois Images Break the Single-Prime Barrier},
   pdfauthor={Dave Goel}]{hyperref}
 
@@ -36,20 +36,30 @@
 \subjclass[2020]{Primary 11F80; Secondary 20G25, 15A66, 20G40}
 \keywords{compatible systems, Galois representations, big image, triality, spin groups}
 
+\usepackage{xurl}
+\dimen\footins=9.2in
 \begin{document}
 
 \maketitle
 
 \begin{center}
 \vspace{-0.85em}
-{\small First version: December 17, 2026.\quad This version: December 17, 2026.}
+{\small \href{https://doi.org/10.5281/zenodo.25328104}{December 17, 2026}\textsuperscript{\normalfont 1} \textperiodcentered{} \href{https://mathpreprints.org/OIVRQ.JSMHM}{mathpreprints.org/OIVRQ.JSMHM}}
 \vspace{0.55em}
 \end{center}
 
 \begin{abstract}
-For regular weakly compatible systems with uniform potential unipotence, one member with full standard symplectic action in dimension at least six, or full standard orthogonal action in dimension at least eight, determines the simultaneous image of $G_{F^{\mathrm{sol}}}$ in all coefficient realizations above a set of rational primes of natural density one: it is the image of a product of integral points of simply connected groups, acting through the original representations. In dimension eight the three projective actions linked by triality lift to a common simply connected $\operatorname{Spin}_8$ cover. For the spin representation of $\operatorname{Spin}_{2r+1}$, $r\ge3$, we obtain the product of the split integral spin groups in their spin actions, centers included. The Galois action on eigenvalue ratios detects the weight cube and separates the spin group from a tensor product of planes with the same torus weights, and the Lie bracket is recovered on a saturated spin lattice. Selected group-theoretic and combinatorial steps of the proofs are verified in Lean.\footnotemark
+For regular weakly compatible systems with uniform potential unipotence, one member with full standard symplectic action in dimension at least six, or full standard orthogonal action in dimension at least eight, determines the simultaneous image of $G_{F^{\mathrm{sol}}}$ in all coefficient realizations above a set of rational primes of natural density one: it is the image of a product of integral points of simply connected groups, acting through the original representations. In dimension eight the three projective actions linked by triality lift to a common simply connected $\operatorname{Spin}_8$ cover. For the spin representation of $\operatorname{Spin}_{2r+1}$, $r\ge3$, we obtain the product of the split integral spin groups in their spin actions, centers included. The Galois action on eigenvalue ratios detects the weight cube and separates the spin group from a tensor product of planes with the same torus weights, and the Lie bracket is recovered on a saturated spin lattice.\footnotemark[2]
 \end{abstract}
-\footnotetext{Selected group-theoretic and combinatorial steps on which the proofs rest are verified in Lean 4, checked with lake comparator using nanoda 0.4.32: the central lift of Section 2.7; the weight cube and the Weyl-group generation of Section 3.2; and the dimension count of Section 4.1. Theorems 1.1 and 3.1 as stated, and the theory of compatible systems of Galois representations, automorphic attachment and integral reductive groups behind them, are not formalized. Lean source: \url{https://github.com/david44hello/paper_classical-spin-big-image/tree/v1/lean}}
+{\renewcommand{\footnotesize}{\fontsize{5.5}{6.3}\selectfont}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://github.com/david44hello/paper_classical-spin-big-image/tree/main/timestamps}{timestamp proofs} on GitHub):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-17, 21:59 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25328104}{doi:10.5281/zenodo.25328104} (latest \href{https://doi.org/10.5281/zenodo.25328103}{25328103}) $\cdot$ \href{https://github.com/david44hello/paper_classical-spin-big-image/tree/v1}{GitHub v1} $\cdot$ \href{https://hexagonmath.org/2612.04561}{Hexagon 2612.04561}
+\item \textbf{2026-12-23, 17:30 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25575210}{doi:10.5281/zenodo.25575210} $\cdot$ \href{https://github.com/david44hello/paper_classical-spin-big-image/tree/v2}{GitHub v2}
+\end{itemize}}
+\footnotetext[2]{\raggedright Lean~4 source: \url{https://github.com/david44hello/paper_classical-spin-big-image/tree/v1/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32). 19 of 20 checked statements are proved unconditionally (4 steps of this paper comprising the weight-cube difference counts and multiplicities, unsigned symmetric-group generation, and signed permutation-group generation of~Section~3.2, and the binomial dimension count of~Section~4.1, together with 15 algebraic, group-theoretic, and combinatorial steps of the three companion papers in the same repository (proved as abstract implications from their stated hypotheses)), and 1 (the central-lift step of~Section~2.7) is proved from its abstract topological-perfectness hypothesis on the source group (which the paper argues separately for its group~$J$ in~Section~2.7), passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Full~Theorems~1.1 and~3.1, verification of topological perfectness of the paper's group~$J$ in~Section~2.7, and the theory of compatible systems of Galois representations, automorphic attachment, and integral reductive groups are not formalized as stated.}
+}
+\setcounter{footnote}{2}
 
 \section*{Introduction}
 \addcontentsline{toc}{section}{Introduction}
@@ -720,7 +730,7 @@ Finally, the spin representation of the split simply connected group on the geom
 The retained prime sets $\mathcal{L}$ in Theorems~1.1 and~3.1 have natural density one rather than a finite complement, and we do not know whether they can be replaced by cofinite sets of rational primes. A second question concerns other groups: does the eigenvalue-ratio and saturated-lattice Lie-bracket method of Sections~3--4 extend to half-spin representations of $\operatorname{Spin}_{2r}$ ($r \ge 5$) and to the minimal representations of $F_4$, $E_6$, $E_7$, and~$E_8$?
 
 \section*{Acknowledgments}
-This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
 
 \begingroup
 \raggedright
